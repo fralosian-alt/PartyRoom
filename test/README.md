@@ -1,0 +1,24 @@
+# Testes do Na Ponta da Língua
+
+    npm install
+    npm test      # cerca de 2 minutos; usa os tempos reais do jogo
+
+Resultado esperado: 41 testes, 39 aprovados, 0 falhas e 2 `todo` (D2 e D3).
+Nos testes `todo`, a saída mostra `not ok ... # TODO`; isso não reprova a suíte.
+
+| Arquivo | Cobertura |
+|---------|-----------|
+| `sala.test.js` | HTTP, criação, entrada, lobby, permissões e limites |
+| `partida.test.js` | turnos, letras, tempo esgotado, os dois modos, baralho e revanche |
+| `conexao.test.js` | queda, reconexão, troca de anfitrião e retomada |
+| `limpeza.test.js` | 45 s no lobby e 30 min sem ninguém (relógio adiantado só no teste) |
+| `http-malformado.test.js` | requisições malformadas não derrubam o servidor nem afetam salas (D1) |
+| `defeitos-conhecidos.test.js` | D2 e D3, pendentes |
+| `support/` | cliente simulado e controle de relógio |
+
+Ver `DEFEITOS.md` para os defeitos e a suspeita não confirmada (D4).
+
+## Limitações
+- Cobrem o servidor por HTTP e WebSocket. Não cobrem a interface (`public/index.html`).
+- Executados com Node 22. Node 18 e 20 e Windows não foram testados.
+- O servidor aceita 30 mensagens por segundo por conexão: considere isso em testes novos.

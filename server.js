@@ -55,6 +55,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(403);
     return res.end();
   }
+  // fs.readFile lança exceção síncrona (fora do callback) se o caminho tiver byte nulo
+  if (file.includes('\0')) {
+    res.writeHead(400);
+    return res.end();
+  }
   fs.readFile(file, (err, data) => {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

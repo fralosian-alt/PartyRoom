@@ -4,7 +4,8 @@
   "description": "Jogo multiplayer de letras e temas em tempo real (inspirado em jogos de tabuleiro de palavras)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=18"
