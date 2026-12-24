@@ -1,6 +1,6 @@
 # Defeitos e suspeitas
 
-Base analisada: commit `c36b756`.
+Encontrados no commit `c36b756`. Locais atualizados após a Etapa 1.
 
 | ID | Descrição | Evidência | Situação |
 |----|-----------|-----------|----------|
@@ -17,11 +17,11 @@ Base analisada: commit `c36b756`.
 - Não verificado no servidor publicado. A proteção só vale lá depois de um novo deploy.
 
 ## D2: pendente
-- Causa: `addTheme` usa `cleanName`, que limita a 16, antes do limite pretendido de 48.
+- Causa: `addTheme` (`server/games/tapple/index.js`) usa `cleanName`, que limita a 16, antes do limite pretendido de 48.
 - Teste: `defeitos-conhecidos.test.js`, marcado como `todo`.
 
 ## D3: pendente
-- Causa: em `start`, os desconectados são removidos antes da verificação de 2 jogadores.
+- Causa: em `start` (`server/core/lobby.js`), os desconectados são removidos antes da verificação de 2 jogadores.
 - Efeito: quem caiu perde a vaga sem os 45 s de tolerância.
 - Teste: `defeitos-conhecidos.test.js`, marcado como `todo`.
 

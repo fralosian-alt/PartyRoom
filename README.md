@@ -43,13 +43,17 @@ Tempo por turno (5/10/15/20 s), modo eliminatório (2/3/5 vidas) ou número fixo
 ## Adicionar temas
 
 - **Pela interface**: o anfitrião digita um tema novo na sala de espera ("Adicionar tema próprio").
-- **Permanente**: edite `themes.js` e acrescente uma linha em `RAW`: `['categoria', '🎯', 'Texto do tema']`. Para criar uma categoria, inclua em `CATEGORIES` também.
+- **Permanente**: edite `server/games/tapple/themes.js` e acrescente uma linha em `RAW`: `['categoria', '🎯', 'Texto do tema']`. Para criar uma categoria, inclua em `CATEGORIES` também.
 
 ## Estrutura
 
 ```
-server.js        servidor HTTP + WebSocket e toda a lógica do jogo
-themes.js        banco de temas e categorias
-public/index.html  interface completa (HTML + CSS + JS, sem build)
-render.yaml      configuração de deploy no Render
+server.js                   entrada HTTP + WebSocket
+server/core/                salas, jogadores, lobby, roteamento, envio e temporizadores
+server/games/registry.js    jogos disponíveis
+server/games/tapple/        regras e temas do Tapple
+themes.js                   atalho de compatibilidade para os temas
+public/index.html           interface completa (HTML + CSS + JS, sem build)
+test/                       testes automatizados (npm test)
+render.yaml                 configuração de deploy no Render
 ```
