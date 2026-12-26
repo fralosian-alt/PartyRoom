@@ -3,7 +3,7 @@
     npm install
     npm test      # cerca de 3 minutos; usa os tempos reais do jogo
 
-Resultado esperado: 49 testes, 47 aprovados, 0 falhas e 2 `todo` (D2 e D3).
+Resultado esperado: 54 testes, 52 aprovados, 0 falhas e 2 `todo` (D2 e D3).
 Nos testes `todo`, a saída mostra `not ok ... # TODO`; isso não reprova a suíte.
 
 | Arquivo | Cobertura |
@@ -14,14 +14,15 @@ Nos testes `todo`, a saída mostra `not ok ... # TODO`; isso não reprova a suí
 | `limpeza.test.js` | 45 s no lobby e 30 min sem ninguém (relógio adiantado só no teste) |
 | `http-malformado.test.js` | requisições malformadas não derrubam o servidor nem afetam salas (D1) |
 | `protocolo.test.js` | mensagens WebSocket idênticas às gravadas antes da separação em módulos |
+| `frontend.test.js` | arquivos do navegador, importações e regras de dependência |
 | `nucleo.test.js` | núcleo com jogo fictício, temporizadores e separação dos módulos |
 | `defeitos-conhecidos.test.js` | D2 e D3, pendentes |
 | `support/` | cliente simulado, controle de relógio e sorteios fixos |
 | `fixtures/protocolo.json` | gravação do protocolo (commit `cd43df0`) |
 
-Ver `DEFEITOS.md` para os defeitos e a suspeita não confirmada (D4).
+Ver `DEFEITOS.md` para os defeitos pendentes (D2, D3 e D4) e o corrigido (D1).
 
 ## Limitações
-- Cobrem o servidor por HTTP e WebSocket. Não cobrem a interface (`public/index.html`).
+- Cobrem o servidor por HTTP e WebSocket. Não cobrem o comportamento da interface no navegador.
 - Executados com Node 22. Node 18 e 20 e Windows não foram testados.
 - O servidor aceita 30 mensagens por segundo por conexão: considere isso em testes novos.

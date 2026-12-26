@@ -53,7 +53,11 @@ server/core/                salas, jogadores, lobby, roteamento, envio e tempori
 server/games/registry.js    jogos disponíveis
 server/games/tapple/        regras e temas do Tapple
 themes.js                   atalho de compatibilidade para os temas
-public/index.html           interface completa (HTML + CSS + JS, sem build)
+public/index.html           telas comuns e pontos de montagem do jogo
+public/css/                 base, portal e games/tapple
+public/js/core/             conexão, sessão, rotas, som e componentes comuns
+public/js/screens/          início, sala de espera e tela final
+public/js/games/            registro e interface de cada jogo
 test/                       testes automatizados (npm test)
 render.yaml                 configuração de deploy no Render
 ```

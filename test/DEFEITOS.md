@@ -7,7 +7,7 @@ Encontrados no commit `c36b756`. Locais atualizados após a Etapa 1.
 | D1 | `GET /%00` derruba o servidor | reproduzido | **corrigido** |
 | D2 | Tema próprio é cortado em 16 caracteres | reproduzido | **pendente** |
 | D3 | Início recusado remove jogadores desconectados | reproduzido | **pendente** |
-| D4 | Duas abas na mesma sala podem se desconectar em ciclo | somente leitura do código | **suspeita não confirmada** |
+| D4 | Duas abas na mesma sala se desconectam em ciclo | reproduzido em navegador | **pendente** |
 
 ## D1: corrigido
 - Causa: `fs.readFile` lança exceção síncrona para caminho com byte nulo, sem tratamento. O processo
@@ -25,7 +25,7 @@ Encontrados no commit `c36b756`. Locais atualizados após a Etapa 1.
 - Efeito: quem caiu perde a vaga sem os 45 s de tolerância.
 - Teste: `defeitos-conhecidos.test.js`, marcado como `todo`.
 
-## D4: suspeita não confirmada
-- O servidor fecha a aba antiga com código 4000, mas `ws.onclose` em `public/index.html` ignora o
-  código e reconecta, o que poderia substituir a outra aba repetidamente.
-- Os testes confirmam apenas o fechamento com 4000. O ciclo não foi reproduzido em navegador.
+## D4: pendente (correção em etapa separada)
+- O servidor fecha a aba antiga com código 4000, mas `ws.onclose` (`public/js/core/net.js`) ignora o
+  código e reconecta, derrubando a outra aba repetidamente.
+- Reproduzido em Chromium: 13 conexões por aba em 10 s.
