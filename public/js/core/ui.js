@@ -2,12 +2,14 @@ import { $, TCOL } from './util.js';
 
 export let toastT;
 export function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  const t = $('#toast'), dlg = document.querySelector('dialog[open]');
+  (dlg || document.body).append(t);
+  t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
 }
-export function setConn(ok) {
+export function setConn(ok, texto) {
   const c = $('#conn'); c.classList.toggle('bad', !ok);
-  c.querySelector('span').textContent = ok ? 'Conectado' : 'Reconectando…';
+  c.querySelector('span').textContent = ok ? 'Conectado' : texto || 'Reconectando…';
 }
 export function confetti() {
   const c = $('#confetti'); c.innerHTML = '';

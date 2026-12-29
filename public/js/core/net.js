@@ -18,7 +18,13 @@ export function connect() {
     else if (app.pending) send(app.pending);
   };
   ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } handler(m); };
-  ws.onclose = () => { setConn(false); clearTimeout(rt); rt = setTimeout(connect, Math.min(4000, 400 * 2 ** retry++)); };
+  ws.onclose = (e) => {
+    clearTimeout(rt);
+    // 4000: outra aba assumiu esta sessão. Reconectar aqui derrubaria a outra, em ciclo (D4).
+    // Esta aba só volta a conectar quando for reexibida ou recarregada.
+    if (e.code === 4000) return setConn(false, 'Aberto em outra aba');
+    setConn(false); rt = setTimeout(connect, Math.min(4000, 400 * 2 ** retry++));
+  };
   ws.onerror = () => { try { ws.close(); } catch {} };
 }
 export function send(m) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } return false; }

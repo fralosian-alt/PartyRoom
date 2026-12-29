@@ -5,7 +5,11 @@ import { toast } from '../core/ui.js';
 
 export function renderHome() {
   const code = urlCode();
-  $('#homeInvite').hidden = !code; $('#homeCreate').hidden = !!code;
+  // Dentro de uma sala não se cria nem se entra em outra: evita participante "fantasma".
+  const inRoom = !!app.S;
+  $('#homeInRoom').hidden = !inRoom; $('#homeName').hidden = inRoom;
+  $('#homeInvite').hidden = inRoom || !code; $('#homeCreate').hidden = inRoom || !!code;
+  if (inRoom) $('#inRoomCode').textContent = app.S.code;
   if (code) $('#inviteCode').textContent = code;
   const nm = $('#nameInput'); if (!nm.value) nm.value = store.get('npl:name') || '';
   const last = store.get('npl:last');

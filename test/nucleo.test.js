@@ -77,6 +77,52 @@ describe('núcleo sem o Tapple', () => {
   });
 });
 
+describe('seleção de jogo', () => {
+  test('o anfitrião troca de jogo no lobby e volta, mantendo os participantes', (t) => {
+    const outro = jogoFicticio();
+    games.set(outro.id, outro);
+    const { room, ws: [a, b] } = montar(defaultGame, 'Ana', 'Bia');
+    t.after(() => {
+      games.delete(outro.id);
+      rooms.deleteRoom(room);
+    });
+    handle(a, { type: 'settings', settings: { maxPlayers: 6, turnTime: 20 } });
+    assert.equal(a.ultimo().state.gameId, 'tapple');
+
+    handle(a, { type: 'selectGame', gameId: 'ficticio' });
+    let s = b.ultimo().state;
+    assert.equal(s.gameId, 'ficticio');
+    assert.deepEqual(s.settings, { maxPlayers: 6, nivel: 1 });
+    assert.deepEqual(s.players.map((p) => p.name), ['Ana', 'Bia']);
+    assert.deepEqual(room.players.map((p) => p.game), [{ pontos: 0 }, { pontos: 0 }]);
+
+    handle(a, { type: 'selectGame', gameId: 'tapple' });
+    s = a.ultimo().state;
+    assert.equal(s.gameId, 'tapple');
+    assert.equal(s.settings.turnTime, 10, 'opções do jogo recomeçam');
+    assert.ok(s.poolSize > 0 && s.deck.total === s.poolSize);
+  });
+
+  test('pedidos inválidos são ignorados', (t) => {
+    const outro = jogoFicticio();
+    games.set(outro.id, outro);
+    const { room, ws: [a, b] } = montar(defaultGame, 'Ana', 'Bia');
+    t.after(() => {
+      games.delete(outro.id);
+      rooms.deleteRoom(room);
+    });
+    handle(b, { type: 'selectGame', gameId: 'ficticio' }); // não é anfitrião
+    const antes = a.msgs.length;
+    for (const gameId of ['persona', '__proto__', 'constructor', undefined, 'tapple']) {
+      handle(a, { type: 'selectGame', gameId });
+    }
+    assert.equal(a.msgs.length, antes);
+    handle(a, { type: 'start' });
+    handle(a, { type: 'selectGame', gameId: 'ficticio' }); // partida em andamento
+    assert.equal(room.rules, defaultGame);
+  });
+});
+
 describe('encerramento de temporizadores', { concurrency: true }, () => {
   const passouARevelacao = () => new Promise((r) => setTimeout(r, 3400));
 

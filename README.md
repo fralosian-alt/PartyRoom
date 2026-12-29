@@ -58,6 +58,8 @@ public/css/                 base, portal e games/tapple
 public/js/core/             conexão, sessão, rotas, som e componentes comuns
 public/js/screens/          início, sala de espera e tela final
 public/js/games/            registro e interface de cada jogo
+public/js/vendor/           biblioteca de QR Code (qrcode-generator 1.4.4, licença MIT)
+public/css/app.css          visual do portal PartyRoom
 test/                       testes automatizados (npm test)
 render.yaml                 configuração de deploy no Render
 ```

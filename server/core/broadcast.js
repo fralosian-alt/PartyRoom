@@ -8,6 +8,7 @@ function publicState(room) {
   return {
     code: room.code,
     phase: room.phase,
+    gameId: room.rules.id,
     hostId: room.hostId,
     now: Date.now(),
     settings: room.settings,

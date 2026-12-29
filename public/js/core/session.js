@@ -25,7 +25,7 @@ export function onMsg(m) {
 }
 export function leaveLocal(keepUrl) {
   if (app.me.code) store.del('npl:s:' + app.me.code);
-  app.me = {}; app.S = null; app.prevS = null; app.pending = null; resetGame();
+  app.me = {}; app.S = null; app.prevS = null; app.pending = null; app.tab = 'home'; app.browse = null; resetGame();
   if (!keepUrl || urlCode()) history.replaceState(null, '', '/');
   route();
 }

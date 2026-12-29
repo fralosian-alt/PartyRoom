@@ -7,7 +7,7 @@ Encontrados no commit `c36b756`. Locais atualizados após a Etapa 1.
 | D1 | `GET /%00` derruba o servidor | reproduzido | **corrigido** |
 | D2 | Tema próprio é cortado em 16 caracteres | reproduzido | **pendente** |
 | D3 | Início recusado remove jogadores desconectados | reproduzido | **pendente** |
-| D4 | Duas abas na mesma sala se desconectam em ciclo | reproduzido em navegador | **pendente** |
+| D4 | Duas abas na mesma sala se desconectam em ciclo | reproduzido em navegador | **corrigido** (aguardando publicação) |
 
 ## D1: corrigido
 - Causa: `fs.readFile` lança exceção síncrona para caminho com byte nulo, sem tratamento. O processo
@@ -25,7 +25,10 @@ Encontrados no commit `c36b756`. Locais atualizados após a Etapa 1.
 - Efeito: quem caiu perde a vaga sem os 45 s de tolerância.
 - Teste: `defeitos-conhecidos.test.js`, marcado como `todo`.
 
-## D4: pendente (correção em etapa separada)
-- O servidor fecha a aba antiga com código 4000, mas `ws.onclose` (`public/js/core/net.js`) ignora o
-  código e reconecta, derrubando a outra aba repetidamente.
-- Reproduzido em Chromium: 13 conexões por aba em 10 s.
+## D4: corrigido (aguardando publicação)
+- Causa: o servidor fecha a aba antiga com código 4000 e o cliente reconectava, derrubando a outra.
+- Correção: em `public/js/core/net.js`, o código 4000 não agenda reconexão. A aba antiga mostra
+  "Aberto em outra aba" e só reconecta quando é reexibida ou recarregada.
+- Teste: `d4-duas-abas.test.js`.
+- Limitação: tocar em "Sair" na aba antiga apaga a sessão guardada no navegador, compartilhada
+  entre as abas. A aba ativa segue funcionando, mas se for recarregada pedirá o nome de novo.

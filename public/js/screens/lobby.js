@@ -3,6 +3,8 @@ import { app } from '../core/state.js';
 import { act } from '../core/net.js';
 import { toast } from '../core/ui.js';
 import { currentGame } from '../games/registry.js';
+import { qrSvg } from '../core/qr.js';
+import { CATALOG, gameById, isAvailable, playersText, tag } from './catalog.js';
 
 export function renderLobby() {
   const game = currentGame();
@@ -31,6 +33,35 @@ export function renderLobby() {
   const blocked = conn < 2 ? 'Chame pelo menos mais um amigo para começar.' : game.lobby.startBlocker(app.S);
   b.hidden = !host; b.disabled = !!blocked;
   $('#startHint').textContent = host ? blocked || 'Tudo pronto!' : 'Aguardando o anfitrião iniciar a partida…';
+  renderChoice(host, b);
+}
+
+/** Jogo em destaque: o da sala, ou um "em breve" que o anfitrião está só olhando. */
+function renderChoice(host, startButton) {
+  const roomId = app.S.gameId || currentGame().id; // servidor antigo não informa gameId
+  if (!host) app.browse = null;
+  const g = gameById(app.browse || roomId);
+  const ready = isAvailable(g);
+  $('#stage').style.setProperty('--c', g.color);
+  $('#stage').innerHTML = `<div>${tag(g)}<h2>${g.name}</h2><p>${g.desc}</p><p>${playersText(g)}</p></div><div class="art" aria-hidden="true">${g.art()}</div>`;
+  const picker = $('#picker');
+  const scroll = picker.scrollLeft;
+  picker.innerHTML = CATALOG.map((x) => `<button data-pick="${x.id}" style="--c:${x.color}" class="${x.id === g.id ? 'on' : ''} ${isAvailable(x) ? '' : 'no'}" aria-pressed="${x.id === g.id}" ${host ? '' : 'disabled'}><span aria-hidden="true">${x.art()}</span>${x.name}</button>`).join('');
+  picker.scrollLeft = scroll;
+  $('#gameOptions').hidden = !ready;
+  $('#soonOptions').hidden = ready;
+  if (!ready) {
+    startButton.disabled = true;
+    $('#startHint').textContent = `${g.name} ainda está em breve. Escolha um jogo disponível para iniciar.`;
+  }
+  $('#roomCount').textContent = `Na sala: ${app.S.players.length}`;
+}
+
+export function pickGame(g) {
+  if (!app.S || app.S.hostId !== app.me.id) return;
+  app.browse = isAvailable(g) ? null : g.id;
+  if (isAvailable(g)) act({ type: 'selectGame', gameId: g.id }); // o servidor ignora se já for o jogo da sala
+  renderLobby();
 }
 
 export function initLobby() {
@@ -46,10 +77,24 @@ export function initLobby() {
   });
   $('#btnShuffleOrder').onclick = () => act({ type: 'shuffleOrder' });
   $('#btnStart').onclick = () => act({ type: 'start' });
+  $('#picker').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickGame(gameById(b.dataset.pick)); });
+  $('#rosterToggle').onclick = (e) => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    $('#rosterPanel').classList.toggle('open', open);
+  };
+  $('#btnQr').onclick = () => {
+    const link = $('#linkInput').value;
+    $('#qr').innerHTML = qrSvg(link);
+    $('#shareDlg').showModal();
+  };
+  $('#btnCloseShare').onclick = () => $('#shareDlg').close();
+  $('#btnCopy2').onclick = () => $('#btnCopy').click();
   $('#btnCopy').onclick = async () => {
     const link = $('#linkInput').value;
     try { await navigator.clipboard.writeText(link); } catch { $('#linkInput').select(); document.execCommand('copy'); }
     toast('Link copiado! Cole no WhatsApp 📋');
+    if ($('#shareDlg').open) { $('#btnCopy2').textContent = 'Copiado! ✓'; setTimeout(() => ($('#btnCopy2').textContent = '📋 Copiar link'), 2000); }
   };
   $('#btnWhats').onclick = () => {
     const link = $('#linkInput').value;

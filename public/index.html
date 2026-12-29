@@ -3,39 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b1240">
-<title>Na Ponta da Língua</title>
+<meta name="theme-color" content="#17123a">
+<title>PartyRoom</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗣️%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/portal.css">
 <link rel="stylesheet" href="/css/games/tapple.css">
+<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
 <div class="bg" id="bg"></div>
 
-<!-- INÍCIO -->
-<section id="home" class="view active">
-  <div class="wrap">
-    <div class="logo"><span class="em">🗣️</span><h1>Na Ponta<br>da Língua</h1><p>O jogo de letras e temas para jogar com os amigos — cada um no seu celular!</p></div>
-    <div class="panel">
-      <label class="lb" for="nameInput">Seu nome</label>
-      <input class="field" id="nameInput" maxlength="16" placeholder="Como te chamam?" autocomplete="nickname">
-      <div id="homeCreate" style="margin-top:14px">
-        <button class="btn primary big" id="btnCreate">🎲 Criar partida</button>
-        <div class="or">ou entre numa sala</div>
-        <div class="row"><input class="field" id="codeInput" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off"><button class="btn green" id="btnJoinCode">Entrar</button></div>
-        <button class="btn ghost" id="btnBack" hidden style="width:100%;margin-top:10px"></button>
+<nav id="appnav" aria-label="Navegação principal">
+  <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg><span>Início</span></button>
+  <button data-go="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5"/><path d="M8 10v4M6 12h4M15.5 11h.01M17.5 13h.01"/></svg><span>Jogos</span></button>
+  <button data-go="lobby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19.5c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.8c2.4.4 4.5 2 4.5 4.7"/></svg><span>Sala</span></button>
+</nav>
+
+<!-- PORTAL: início e catálogo -->
+<section id="home" class="view portal active">
+  <header class="plogo"><span data-mark></span>PartyRoom</header>
+  <div class="pw hero">
+    <div class="title">
+      <h1>Abra uma sala. Chame a turma. Que vença o melhor.</h1>
+      <p>Jogos de palavras, memória, palpite e dedução, com novidades chegando sempre — cada pessoa no próprio aparelho, sem cadastro e sem instalar nada.</p>
+    </div>
+    <div class="enter">
+      <div id="homeName"><label for="nameInput">Seu apelido</label>
+      <input class="field" id="nameInput" maxlength="16" placeholder="Como te chamam?" autocomplete="nickname"></div>
+      <div id="homeCreate">
+        <button class="cta" id="btnCreate">Criar sala</button>
+        <div class="row"><input class="field" id="codeInput" maxlength="5" placeholder="CÓDIGO" aria-label="Código da sala" autocapitalize="characters" autocomplete="off"><button class="dark" id="btnJoinCode">Entrar</button></div>
+        <button class="link" id="btnBack" hidden></button>
       </div>
-      <div id="homeInvite" style="margin-top:14px" hidden>
+      <div id="homeInvite" hidden>
         <p class="invite">Você foi convidado para a sala <b id="inviteCode"></b></p>
-        <button class="btn primary big" id="btnJoin">Entrar na partida</button>
-        <p class="center" style="margin:10px 0 0"><a href="/" style="color:#fff;opacity:.8">Criar minha própria partida</a></p>
+        <button class="cta" id="btnJoin">Entrar na sala</button>
+        <a class="link" href="/">Criar minha própria sala</a>
+      </div>
+      <div id="homeInRoom" hidden>
+        <p class="invite">Você está na sala <b id="inRoomCode"></b></p>
+        <button class="cta" id="btnGoRoom">Ir para a sala</button>
+        <button class="link" id="btnLeaveRoom">Sair da sala</button>
       </div>
     </div>
-    <details class="how"><summary>Como jogar?</summary>
+    <div class="scene" id="scene" aria-hidden="true"></div>
+  </div>
+  <div class="pw">
+    <details class="how"><summary>Como jogar o Tapple?</summary>
       <ol>
         <li>Uma carta de tema é virada (ex.: <em>Animais</em>).</li>
         <li>Na sua vez, diga em voz alta uma palavra do tema e toque na letra inicial (ex.: “Elefante” → <b>E</b>).</li>
@@ -45,40 +64,62 @@
       </ol>
     </details>
   </div>
+  <div class="catalog" id="catalog"><div class="pw">
+    <div class="top"><h2>Escolha a próxima disputa</h2><div class="filters" id="filters"></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div></div>
 </section>
 
-<!-- SALA DE ESPERA -->
-<section id="lobby" class="view">
-  <header class="topbar"><button class="icon" id="btnLeaveLobby" aria-label="Sair">←</button><div class="t">Sala de espera</div><span class="codepill" id="lobbyPill"></span></header>
-  <div class="wrap" style="padding-top:0">
-    <div class="panel invcard">
-      <div>Convide seus amigos com o código ou o link:</div>
-      <div class="code" id="lobbyCode"></div>
-      <input class="field" id="linkInput" readonly style="font-size:.9rem">
-      <div class="acts">
-        <button class="btn" id="btnCopy">📋 Copiar link</button>
-        <button class="btn green" id="btnWhats">💬 WhatsApp</button>
-        <button class="btn" id="btnShare" hidden>📤 Compartilhar</button>
+<!-- PORTAL: sala de espera -->
+<section id="lobby" class="view portal">
+  <header class="plogo"><span data-mark></span>PartyRoom</header>
+  <div id="noRoom" class="pw empty">
+    <h2>Você ainda não está em uma sala</h2>
+    <p>Crie uma sala ou entre com um código para reunir a turma.</p>
+    <button class="cta" id="btnNoRoom">Criar ou entrar</button>
+  </div>
+  <div class="pw roomhead">
+    <button class="leave" id="btnLeaveLobby">← Sair da sala</button><h2>Sala de espera</h2><span class="codepill" id="lobbyPill"></span>
+  </div>
+  <div class="pw lob">
+    <div class="side">
+      <div class="ticket">Código da sala<div class="code" id="lobbyCode"></div>
+        <div class="row"><button id="btnCopy">📋 Copiar convite</button><button class="fill" id="btnQr">Compartilhar</button></div>
+      </div>
+      <div class="box people">
+        <button type="button" class="roster-toggle" id="rosterToggle" aria-expanded="false" aria-controls="rosterPanel"><span id="roomCount"></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="roster-panel" id="rosterPanel">
+          <p class="count">Jogadores: <span id="pCount"></span> de <span id="pMax"></span></p>
+          <ol class="pls" id="lobbyPlayers"></ol>
+          <button class="dashed" id="btnShuffleOrder" hidden>🔀 Sortear ordem</button>
+          <p class="hint" id="orderHint"></p>
+        </div>
       </div>
     </div>
-    <div class="grid2">
-      <div class="panel">
-        <h3>Jogadores (<span id="pCount"></span>/<span id="pMax"></span>)</h3>
-        <ol class="pls" id="lobbyPlayers"></ol>
-        <button class="btn" id="btnShuffleOrder" hidden>🔀 Sortear ordem</button>
-        <p class="hint" id="orderHint">A ordem da lista é a ordem das jogadas.</p>
-      </div>
-      <div class="panel">
-        <h3>Configurações</h3>
+    <div class="main">
+      <div class="pstage" id="stage"></div>
+      <h3 class="pickt">Escolha o jogo</h3>
+      <div class="picker" id="picker"></div>
+    </div>
+    <div class="box opts">
+      <h3>Configurar partida</h3>
+      <div id="gameOptions">
         <div id="settings"></div>
         <template data-slot="lobby-extras"></template>
       </div>
+      <p id="soonOptions" hidden>As opções aparecem aqui quando as regras deste jogo forem definidas.</p>
+      <button class="cta" id="btnStart">▶ Iniciar partida</button>
+      <p class="hint" id="startHint" aria-live="polite"></p>
     </div>
   </div>
-  <div class="footbar"><div class="inner">
-    <button class="btn primary big" id="btnStart">▶ Iniciar partida</button>
-    <p class="hint center" id="startHint"></p>
-  </div></div>
+  <dialog id="shareDlg" aria-labelledby="dt">
+    <h2 id="dt">Aponte a câmera</h2>
+    <div id="qr"></div>
+    <input class="field" id="linkInput" readonly aria-label="Link da sala">
+    <div class="acts"><button class="cta" id="btnCopy2" autofocus>📋 Copiar link</button><button class="dark" id="btnWhats">💬 WhatsApp</button><button class="dark" id="btnShare" hidden>📤 Mais opções</button></div>
+    <button class="link" id="btnCloseShare">Fechar</button>
+  </dialog>
 </section>
 
 <!-- JOGO -->

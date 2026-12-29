@@ -5,7 +5,7 @@ const { getPlayer, ensureHost, addPlayer, attach } = require('./players');
 const { send, broadcast } = require('./broadcast');
 const { clearTimer } = require('./timers');
 const { shuffle, cleanName } = require('./util');
-const { defaultGame } = require('../games/registry');
+const { games, defaultGame } = require('../games/registry');
 
 function sendJoined(ws, room, player) {
   send(ws, { type: 'joined', code: room.code, playerId: player.id, token: player.token });
@@ -68,6 +68,19 @@ function settings({ room, isHost }, msg) {
     room.settings.maxPlayers = Math.max(s.maxPlayers, room.players.length);
   }
   room.rules.applySettings(room, s);
+  broadcast(room);
+}
+
+/** Troca o jogo da sala, mantendo participantes e o máximo da sala. As opções do jogo recomeçam. */
+function selectGame({ room, isHost }, msg) {
+  if (!isHost || room.phase !== 'lobby') return;
+  const rules = games.get(msg.gameId);
+  if (!rules || rules === room.rules) return;
+  room.rules = rules;
+  room.settings = { maxPlayers: room.settings.maxPlayers, ...rules.defaultSettings() };
+  room.game = rules.createState();
+  for (const p of room.players) p.game = rules.newPlayerState();
+  rules.onRoomCreated(room);
   broadcast(room);
 }
 
@@ -145,4 +158,4 @@ function disconnect(ws) {
   broadcast(room);
 }
 
-module.exports = { create, join, rejoin, settings, move, shuffleOrder, kick, start, rematch, leave, disconnect };
+module.exports = { create, join, rejoin, settings, selectGame, move, shuffleOrder, kick, start, rematch, leave, disconnect };

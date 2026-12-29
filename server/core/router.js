@@ -12,7 +12,7 @@ const sessionless = new Map([
 ]);
 
 const core = new Map(
-  ['settings', 'move', 'shuffleOrder', 'kick', 'start', 'rematch', 'leave'].map((t) => [t, lobby[t]])
+  ['settings', 'selectGame', 'move', 'shuffleOrder', 'kick', 'start', 'rematch', 'leave'].map((t) => [t, lobby[t]])
 );
 
 function handle(ws, msg) {
