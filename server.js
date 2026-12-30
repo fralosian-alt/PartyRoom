@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Na Ponta da Língua — servidor
+ * FraloGames — servidor
  * Entrada HTTP estático + WebSocket. Os navegadores só exibem o estado e enviam ações.
  * Salas e lobby: server/core/. Regras dos jogos: server/games/.
  */
@@ -109,6 +109,6 @@ setInterval(() => {
 
 startCleanup();
 
-server.listen(PORT, () => console.log(`Na Ponta da Língua rodando na porta ${PORT}`));
+server.listen(PORT, () => console.log(`FraloGames rodando na porta ${PORT}`));
 
 module.exports = { server };

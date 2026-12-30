@@ -1,6 +1,6 @@
 import { $$ } from './util.js';
 import { app } from './state.js';
-import { seedClock } from './net.js';
+import { act, seedClock } from './net.js';
 import { beep, fanfare } from './audio.js';
 import { confetti } from './ui.js';
 import { renderHome } from '../screens/home.js';
@@ -16,6 +16,13 @@ export function onState(ns) {
   seedClock(ns.now);
   // Ao chegar à sala de espera (entrada, reconexão do zero ou revanche), abre a aba Sala.
   if (ns.phase === 'lobby' && app.prevS?.phase !== 'lobby') { app.tab = 'lobby'; app.browse = null; }
+  if (app.pendingGameId && ns.phase === 'lobby') {
+    if (ns.hostId === app.me.id && ns.gameId !== app.pendingGameId) {
+      act({ type: 'selectGame', gameId: app.pendingGameId });
+    } else if (ns.gameId === app.pendingGameId || ns.hostId !== app.me.id) {
+      app.pendingGameId = null;
+    }
+  } else if (app.pendingGameId && ns.phase !== 'lobby') app.pendingGameId = null;
   events();
   route();
 }
@@ -26,7 +33,7 @@ function events() {
   if (s.phase === 'final' && p.phase !== 'final') { fanfare(); confetti(); }
   if (s.phase === 'lobby' && p.phase === 'lobby' && s.players.length > p.players.length) beep(700, .1, 'sine', .07);
 }
-const PORTAL = ['home', 'lobby'];
+const PORTAL = ['home', 'games', 'lobby'];
 export function show(id) {
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === id));
   document.body.classList.toggle('portal-on', PORTAL.includes(id));
@@ -37,15 +44,18 @@ export function show(id) {
 function showPortal() {
   document.querySelector('#lobby').classList.toggle('noroom', !app.S);
   renderHome();
-  show(app.tab === 'lobby' ? 'lobby' : 'home');
+  show(app.tab === 'lobby' ? 'lobby' : app.tab === 'games' ? 'games' : 'home');
 }
 export function goTab(tab) {
+  if (!['home', 'games', 'lobby'].includes(tab)) return;
+  if (app.tab !== tab) {
+    const url = `${location.pathname}${location.search}#${tab}`;
+    history.pushState({ portalTab: tab }, '', url);
+  }
   app.tab = tab;
   route();
-  const home = document.querySelector('#home');
-  if (tab === 'games' && window.matchMedia('(min-width:641px)').matches) document.querySelector('#catalog').scrollIntoView({ behavior: 'smooth' });
-  else { home.scrollTop = 0; document.querySelector('#lobby').scrollTop = 0; }
-  if (tab !== 'lobby') refreshDeck();
+  document.querySelectorAll('.portal.view').forEach((view) => { view.scrollTop = 0; });
+  if (tab === 'games') refreshDeck();
 }
 export function route() {
   if (!app.S) { showPortal(); closeModals(); return; }
@@ -58,3 +68,8 @@ export function closeModals() {
   $$('.modal').forEach((m) => m.classList.remove('open'));
   if (!app.S || app.S.phase !== 'lobby') document.querySelector('#shareDlg').close();
 }
+window.addEventListener('popstate', () => {
+  const tab = location.hash.slice(1);
+  app.tab = ['home', 'games', 'lobby'].includes(tab) ? tab : 'home';
+  route();
+});

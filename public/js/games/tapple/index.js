@@ -37,8 +37,8 @@ export default {
     detail: (r, S) => `${r.eliminated ? '☠ eliminado' : ''}${S.settings.mode === 'rounds' || !r.eliminated ? ` ${r.penalties} 💥` : ''}`,
   },
   share: {
-    whatsapp: 'Bora jogar Na Ponta da Língua? 🗣️ Entra na minha sala: ',
-    title: 'Na Ponta da Língua',
+    whatsapp: 'Bora jogar Tapple no FraloGames? 🗣️ Entra na minha sala: ',
+    title: 'FraloGames: Tapple',
     text: 'Bora jogar? Entra na minha sala:',
   },
 };

@@ -8,8 +8,9 @@ As perguntas e respostas são faladas; o aplicativo só registra.
   "Alterar" ou "Manter". "Manter" bloqueia novos pedidos apenas daquele solicitante, na rodada.
   O relógio começa quando todos os conectados tocam em "Pronto".
 - **Tempo:** (jogadores − 1) × 5 minutos por rodada, compartilhado.
-- **Turno:** "Fazer pergunta" abre 10 s para registrar Sim, Não ou Talvez. Sim e Talvez mantêm a vez; Não passa.
-  Se o tempo acabar sem registro, a vez continua.
+- **Turno:** "Fazer pergunta" abre 10 s para registrar Sim, Não ou Talvez. Qualquer resposta encerra a vez e
+  passa ao próximo jogador elegível, seguindo a ordem da sala. Se o tempo da pergunta acabar sem registro,
+  a vez continua com o mesmo jogador; não há avanço automático por tempo entre respostas.
 - **Palpite:** 10 s para falar e 10 s para votar. Confirma com mais de 50% dos conectados, sem o próprio
   jogador. Quem não vota não confirma. Sem votantes, o palpite é cancelado sem penalidade.
 - **Dica:** uma por rodada, cadastrada no banco, visível só para quem pediu.
@@ -47,7 +48,7 @@ Passos dentro de `turn`: `idle → question` ou `idle → guess → vote`.
 
 ## Pendências
 - Faixa etária dos participantes e das identidades: não implementada.
-- Banco de 140 identidades: precisa de revisão.
+- O banco contém 140 identidades em sete categorias; as dicas foram revisadas para favorecer associação e contexto.
 - Se todos os que ainda tentam estiverem desconectados, a rodada espera até alguém voltar ou o tempo acabar.
 - Sem pausa e sem encerramento da rodada pelo anfitrião.
 - Balanceamento de tempo e pontos a ajustar com partidas reais.

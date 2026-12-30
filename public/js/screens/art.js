@@ -1,5 +1,5 @@
-// Artes do portal (SVG desenhado em código), conforme a prévia aprovada.
-const D='#0f0b29',W='#fff',S='#ffc13d',R='#ff6b57',V='#6f5cff',T='#35d6c8';
+// Ilustrações dos jogos em SVG; a marca oficial está em /brand-symbol.svg.
+const D='#100c18',W='#f5efe6',S='#ff7626',R='#ff9440',V='#7848ff',T='#c7a8ff';
 export const svg=(body,box='0 0 200 150')=>`<svg viewBox="${box}">${body}</svg>`;
 const rect=(x,y,w,h,f,r=6,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${x2}/>`;
 const circ=(x,y,r,f,x2='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${x2}/>`;
@@ -11,7 +11,6 @@ const tile=(l,c=W)=>rect(-19,-18,38,44,'#0006',9)+rect(-19,-23,38,44,c,9)+txt(0,
 const die=()=>path('M0-26 26-13 0 0-26-13Z',W)+path('M-26-13 0 0V28L-26 15Z','#d9d4f5')+path('M26-13 0 0V28L26 15Z','#aca4dd')+circ(0,-13,4,R)+circ(-18,2,3,D)+circ(-8,15,3,D)+circ(13,8,3,D);
 const peg=c=>`<ellipse cy="9" rx="13" ry="6" fill="#0005"/>`+path('M-9 6C-9-22 9-22 9 6 4 10-4 10-9 6Z',c)+circ(0,-14,8,c);
 const stop=()=>path('M-14-34H14L34-14V14L14 34H-14L-34 14V-14Z',R,`stroke="${W}" stroke-width="5"`)+txt(0,1,'STOP',14,W);
-export const mark=()=>svg(rect(0,0,64,64,V,18)+path('M13 56V27a19 19 0 0 1 38 0v29Z',D)+path('M18 56V28a14 14 0 0 1 28 0v28Z',S)+path('M18 56V28c0-8 4-12 10-14l10 9v39Z',R)+circ(32,39,3,W)+path('M50 4l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z',W),'0 0 64 64');
 /* artes: uma cena por mecânica */
 export const ART=[
  ()=>circ(100,75,62,'none',`stroke="${D}" stroke-width="3" stroke-dasharray="3 11"`)+path('M100 13a62 62 0 0 1 59 43','none',`stroke="${W}" stroke-width="9" stroke-linecap="round"`)+at(67,68,-12,tile('A'),'mv up')+at(108,82,6,tile('M',S),'mv tilt')+at(146,66,14,tile('Z'),'mv up'),
@@ -25,11 +24,9 @@ export const ART=[
  ()=>at(72,75,0,[S,R,V,T,W,'#ff8a3d'].map((c,i)=>path('M0 0 0-60A60 60 0 0 1 52-30Z',c,`transform="rotate(${i*60})"`)).join('')+circ(0,0,62,'none',`stroke="${D}" stroke-width="6"`)+circ(0,0,11,D),'mv turn')+path('M72 26 60 6h24Z',D)+['','A',''].map((l,i)=>rect(146,30+i*34,32,28,W,5)+txt(162,45+i*34,l,15)).join(''),
  ()=>at(66,78,-7,rect(-42,-56,84,116,W,8)+['Nome','Animal','Fruta'].map((t,i)=>txt(-10,-34+i*34,t,10)+path(`M-30 ${-22+i*34}H30`,'none','stroke="#cfc9f0" stroke-width="3"')).join(''),'mv')+at(142,78,10,stop(),'mv tilt')
 ];
-export const scene=()=>svg(
- `<ellipse cx="270" cy="478" rx="250" ry="34" fill="#0005"/>`
- +path('M118 468V220a152 152 0 0 1 304 0v248Z',V)+path('M142 468V222a128 128 0 0 1 256 0v246Z',D)+path('M156 468V224a114 114 0 0 1 228 0v244Z',S)
- +path('M156 468V224c0-55 30-95 74-108l62 56v330Z',R)+path('M172 454V232c0-36 16-62 44-78l60 48v262Z','none','stroke="#ffffff55" stroke-width="4"')+circ(268,340,10,W)
- +path('M292 468H384L500 520H190Z','#ffc13d2e')
- +[[104,150,-14,tile('A'),1.5],[158,104,8,tile('B',S),1.2],[446,148,12,die(),1.6],[100,318,-10,rect(-32,-44,64,88,T,10)+rect(-32,-44,64,88,'none',10,`stroke="${W}" stroke-width="4"`)+txt(0,0,'?',36),1.15],[436,296,9,stop(),1.35],[356,82,0,circ(0,0,34,D)+circ(0,0,24,'none',`stroke="${S}" stroke-width="8" stroke-dasharray="105 151" transform="rotate(-90)"`)+txt(0,1,'7',17,W),1.2]]
-  .map(([x,y,r,b,k])=>`<g class="fl">${at(x,y,r,`<g transform="scale(${k})">${b}</g>`)}</g>`).join('')
- +[[92,452,R],[130,470,T],[412,462,W],[452,446,S]].map(([x,y,c])=>at(x,y,0,`<g transform="scale(1.5)">${peg(c)}</g>`)).join(''),'0 0 540 520');
+export const scene=(available)=>`<div class="crt" aria-hidden="true">
+  <div class="crt-antennas"><i></i><i></i></div>
+  <div class="crt-face"><div class="crt-screen">${available.map(({name,index},i)=>`<div class="crt-card${i===0?' active':''}"><span>${name}</span>${svg(ART[index]())}</div>`).join('')}</div>
+    <div class="crt-controls"><i></i><i></i><b></b></div>
+  </div><div class="crt-foot"></div>
+</div>`;

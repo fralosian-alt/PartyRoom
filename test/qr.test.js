@@ -12,7 +12,7 @@ const qrSvg = new Function(`'use strict';\n${fonte('vendor/qrcode-generator.js')
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 test('o QR Code de um endereço conhecido é o conferido', () => {
-  assert.equal(sha(qrSvg('https://example.com/sala/XQJMR')), '816a1fadd08e7bc1759f9aa6b67118d82e72b371d8ce2c97dcf8ca1d2af94b04');
+  assert.equal(sha(qrSvg('https://example.com/sala/XQJMR')), '85c5a7a724c2e24917080e91f8107e348eb4fe21e7ae49e57328d30eff1339f2');
 });
 
 test('cada sala gera um QR Code diferente e repetível', () => {

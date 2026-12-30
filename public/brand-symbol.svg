@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 270" role="img" aria-labelledby="title">
+  <title id="title">Símbolo FraloGames</title>
+  <style>
+    .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s cubic-bezier(.65,0,.35,1) var(--d) forwards}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    @media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}}
+  </style>
+  <path class="draw" style="--d:.1s" pathLength="1" d="M53 158C14 177 13 205 65 222" fill="none" stroke="#7848ff" stroke-width="13" stroke-linecap="round"/>
+  <path fill="#7848ff" stroke="#7848ff" stroke-linejoin="round" d="M91 40C96 31 108 29 120 34L235 82C253 90 251 113 234 122C229 125 223 124 216 121L112 77L95 206C94 216 87 222 77 219L57 212C50 209 47 202 49 194L72 53C74 47 82 41 91 40Z"/>
+  <path fill="#5f35df" fill-opacity=".65" stroke="#5f35df" stroke-opacity=".65" stroke-linejoin="round" d="M112 77L133 87L112 199L95 206Z"/>
+  <path fill="#ff7626" stroke="#ff7626" stroke-linejoin="round" d="M116 119L204 155C218 161 219 178 205 185L180 197C174 200 168 198 160 194L133 181L124 245C123 254 116 259 107 255L88 246C82 243 80 237 82 229L97 134C99 121 106 115 116 119Z"/>
+  <path fill="#ff9440" fill-opacity=".45" stroke="#ff9440" stroke-opacity=".45" stroke-linejoin="round" d="M116 119L204 155C212 158 216 164 215 171L143 143Z"/>
+  <path class="draw" style="--d:.8s" pathLength="1" d="M165 226C239 222 260 198 231 176" fill="none" stroke="#7848ff" stroke-width="9" stroke-linecap="round"/>
+</svg>

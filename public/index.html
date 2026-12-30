@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17123a">
-<title>PartyRoom</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗣️%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#100c18">
+<meta name="description" content="FraloGames — Onde o jogo vira história. Reúna sua turma para jogar minigames em tempo real, cada pessoa no próprio aparelho.">
+<meta property="og:title" content="FraloGames — Onde o jogo vira história">
+<meta property="og:description" content="Reúna sua turma para jogar minigames em tempo real, cada pessoa no próprio aparelho.">
+<meta property="og:type" content="website">
+<title>FraloGames — Onde o jogo vira história</title>
+<link rel="icon" type="image/svg+xml" href="/brand-symbol.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/portal.css">
 <link rel="stylesheet" href="/css/games/tapple.css">
@@ -27,11 +31,14 @@
 
 <!-- PORTAL: início e catálogo -->
 <section id="home" class="view portal active">
-  <header class="plogo"><span data-mark></span>PartyRoom</header>
+  <header class="plogo" aria-label="FraloGames">
+    <span class="brand-lockup"><img class="brand-mark" src="/brand-symbol.svg" alt=""><span class="brand-name"><span class="fralo">FRALO</span><span class="games">GAMES</span></span></span>
+    <span class="brand-tagline">Onde o jogo vira história.</span>
+  </header>
   <div class="pw hero">
     <div class="title">
-      <h1>Abra uma sala. Chame a turma. Que vença o melhor.</h1>
-      <p>Jogos de palavras, memória, palpite e dedução, com novidades chegando sempre — cada pessoa no próprio aparelho, sem cadastro e sem instalar nada.</p>
+      <h1>Escolha seu jogo. Crie uma história.</h1>
+      <p>Reúna sua turma para jogar em tempo real: minigames de palavras, memória, palpite e dedução, cada pessoa no próprio aparelho.</p>
     </div>
     <div class="enter">
       <div id="homeName"><label for="nameInput">Seu apelido</label>
@@ -65,6 +72,14 @@
       </ol>
     </details>
   </div>
+</section>
+
+<!-- PORTAL: seleção independente de jogos -->
+<section id="games" class="view portal">
+  <header class="plogo" aria-label="FraloGames">
+    <span class="brand-lockup"><img class="brand-mark" src="/brand-symbol.svg" alt=""><span class="brand-name"><span class="fralo">FRALO</span><span class="games">GAMES</span></span></span>
+    <span class="brand-tagline">Onde o jogo vira história.</span>
+  </header>
   <div class="catalog" id="catalog"><div class="pw">
     <div class="top"><h2>Escolha a próxima disputa</h2><div class="filters" id="filters"></div></div>
     <div class="grid" id="grid"></div>
@@ -74,7 +89,10 @@
 
 <!-- PORTAL: sala de espera -->
 <section id="lobby" class="view portal">
-  <header class="plogo"><span data-mark></span>PartyRoom</header>
+  <header class="plogo" aria-label="FraloGames">
+    <span class="brand-lockup"><img class="brand-mark" src="/brand-symbol.svg" alt=""><span class="brand-name"><span class="fralo">FRALO</span><span class="games">GAMES</span></span></span>
+    <span class="brand-tagline">Onde o jogo vira história.</span>
+  </header>
   <div id="noRoom" class="pw empty">
     <h2>Você ainda não está em uma sala</h2>
     <p>Crie uma sala ou entre com um código para reunir a turma.</p>

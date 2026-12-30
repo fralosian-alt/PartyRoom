@@ -66,9 +66,9 @@ function painel(s) {
       : btn('ask', '❓ Fazer pergunta (10 s)', 'sol grande', s.timeUp ? 'disabled' : '');
     corpo = `<h3>Sua vez!</h3>${pergunta}<div class="linha">${s.step === 'idle' ? btn('guess', '🎤 Responder', 'violeta') : ''}
       ${btn('hint', s.you.hint ? '💡 Dica usada' : '💡 Dica (−25)', '', s.you.hint ? 'disabled' : '')}${btn('giveUp', 'Desistir')}</div>
-      <p class="pequeno">“Sim” e “Talvez” mantêm a vez. “Não” passa para o próximo.</p>`;
+      <p class="pequeno">Toda resposta encerra sua vez; depois de sua participação, o próximo jogador assume.</p>`;
   } else {
-    corpo = `<h3>Vez de ${nome(s, s.turnPlayerId)}</h3><p>Responda em voz alta: sim, não ou talvez. ${s.step === 'question' ? conta : ''}</p>`;
+    corpo = `<h3>Vez de ${nome(s, s.turnPlayerId)}</h3><p>Responda em voz alta: sim, não ou talvez. Sua resposta encerra a vez e passa a participação adiante. ${s.step === 'question' ? conta : ''}</p>`;
   }
   const ultima = s.lastAnswer ? `<p class="pequeno">Última resposta registrada: ${nome(s, s.lastAnswer.by)}, <b>${RESPOSTA[s.lastAnswer.value]}</b></p>` : '';
   const palpite = s.lastGuess ? `<p class="pequeno">Último palpite (${nome(s, s.lastGuess.by)}): <b>${s.lastGuess.ok === null ? 'sem votantes' : s.lastGuess.ok ? 'confirmado' : 'recusado'}</b></p>` : '';
@@ -147,8 +147,8 @@ export default {
     detail: (r) => `${r.score} pts`,
   },
   share: {
-    whatsapp: 'Bora jogar Persona no PartyRoom? 🎭 Entra na minha sala: ',
-    title: 'PartyRoom: Persona',
+    whatsapp: 'Bora jogar Persona no FraloGames? 🎭 Entra na minha sala: ',
+    title: 'FraloGames: Persona',
     text: 'Bora jogar? Entra na minha sala:',
   },
 };

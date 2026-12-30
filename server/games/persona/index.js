@@ -264,8 +264,7 @@ const actions = {
   answer({ room, player }, msg) {
     if (!myTurn(room, player, ['question']) || !ANSWERS.includes(msg.value)) return;
     room.game.lastAnswer = { by: player.id, value: msg.value };
-    if (msg.value === 'nao') passTurn(room);
-    else backToIdle(room);
+    passTurn(room);
   },
   hint({ room, player }) {
     if (!myTurn(room, player, ['idle', 'question']) || player.game.hint) return;

@@ -1,25 +1,31 @@
-/* Portal PartyRoom (prévia app). Tudo restrito a .portal e #appnav: a partida do Tapple não muda. */
-.portal,#appnav{--bg:#17123a;--deep:#0f0b29;--panel:#211a4f;--line:#413981;--text:#f6f4ff;--soft:#bcb6e4;--sun:#ffc13d;--violet:#6f5cff;--nav:74px;font-family:Figtree,system-ui,sans-serif;color:var(--text);line-height:1.5}
-.portal.view{background:var(--bg);padding-top:72px}
+/* Portal FraloGames. Tudo restrito a .portal e #appnav: a partida do Tapple não muda. */
+.portal,#appnav{--bg:var(--fg-bg);--deep:#17111f;--panel:var(--fg-panel);--line:var(--fg-line);--text:var(--fg-cream);--soft:var(--fg-muted);--sun:var(--fg-orange);--violet:var(--fg-purple);--nav:74px;font-family:var(--fg-font-body);color:var(--text);line-height:1.5}
+.portal.view{background:var(--bg);padding-top:96px}
 .portal [hidden]{display:none!important}
-.portal h1,.portal h2,.portal h3,.portal .plogo,.portal .code{font-family:Unbounded,'Arial Black',sans-serif;line-height:1.12;margin:0}
+.portal h1,.portal h2,.portal h3{font-family:var(--fg-font-brand);font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0}
+.portal .code{font-family:Fredoka,Figtree,system-ui,sans-serif;line-height:1.12;margin:0}
 .portal button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .portal :focus-visible,#appnav :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .portal svg{display:block;max-width:100%}
-.portal svg text{font-family:Unbounded,'Arial Black',sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central}
-.portal .pw{width:100%;max-width:1200px;margin:0 auto;padding:0 20px;flex:none}
+.portal svg text{font-family:var(--fg-font-brand);font-weight:700;text-anchor:middle;dominant-baseline:central}
+.portal .pw{width:100%;max-width:1200px;margin:0 auto;padding:0 var(--fg-space-5);flex:none}
 #appnav{display:none;position:fixed;z-index:15;top:14px;right:max(20px,calc((100% - 1200px)/2 + 20px));gap:4px}
 body.portal-on #appnav{display:flex}
-#appnav button{font:600 1rem Figtree,system-ui,sans-serif;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:8px 11px;cursor:pointer}
+#appnav button{font:600 1rem var(--fg-font-body);color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:8px 11px;cursor:pointer}
 #appnav svg{display:none;width:22px;height:22px}
 #appnav button.on{color:var(--text);border-color:var(--sun)}
-.portal .plogo{position:absolute;top:16px;left:max(20px,calc((100% - 1200px)/2 + 20px));display:flex;gap:10px;align-items:center;font-size:1.15rem;font-weight:800}
-.portal .plogo svg{width:40px;height:40px}
+.portal .plogo{position:absolute;top:var(--fg-space-3);left:max(20px,calc((100% - 1200px)/2 + 20px));display:flex;flex-direction:column;align-items:center;gap:0;width:clamp(218px,22vw,260px);font-size:1rem}
+.portal .brand-lockup{width:100%;display:grid;grid-template-columns:30% 70%;align-items:center}
+.portal .brand-mark{display:block;width:100%;height:auto;max-height:70px;object-fit:contain;filter:drop-shadow(0 5px 12px #7848ff30)}
+.portal .brand-name{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;font:700 1.65rem/.82 var(--fg-font-brand);letter-spacing:-.045em;white-space:nowrap}
+.portal .brand-name .fralo{color:var(--fg-cream)}
+.portal .brand-name .games{color:var(--fg-orange);font-size:.96em;margin-top:4px}
+.portal .brand-tagline{display:block;width:100%;margin-top:var(--fg-space-1);color:var(--fg-cream);font:700 .53rem/1.2 var(--fg-font-body);letter-spacing:.11em;text-align:center}
 
-.portal .hero{display:grid;grid-template-columns:1fr 1.05fr;grid-template-areas:"title art" "enter art";column-gap:40px;align-items:center;padding-top:20px;padding-bottom:30px}
+.portal .hero{display:grid;grid-template-columns:1fr 1.05fr;grid-template-areas:"title art" "enter art";column-gap:var(--fg-space-6);align-items:center;padding-top:20px;padding-bottom:30px}
 .portal .title{grid-area:title;align-self:end}.portal h1{font-size:clamp(2rem,4.3vw,3.4rem);letter-spacing:-.02em}
 .portal .title p{color:var(--soft);font-size:1.1rem;max-width:44ch;margin:14px 0 0}
-.portal .enter{grid-area:enter;align-self:start;margin-top:26px;background:var(--text);color:var(--deep);border-radius:24px;padding:22px;box-shadow:10px 10px 0 var(--violet);max-width:470px}
+.portal .enter{grid-area:enter;align-self:start;margin-top:26px;background:var(--fg-cream);color:var(--deep);border-radius:calc(var(--fg-radius) + 6px);padding:22px;box-shadow:8px 8px 0 var(--violet);max-width:470px}
 .portal .enter label{display:block;font-weight:800;margin-bottom:6px}
 .portal .enter input.field{color:var(--deep);background:#fff;border:2px solid #cfc9f0;border-radius:12px;padding:11px;font-size:1rem}
 .portal .enter input.field::placeholder{color:#8b85ad}
@@ -28,10 +34,26 @@ body.portal-on #appnav{display:flex}
 .portal .link{display:block;width:100%;text-align:center;text-decoration:underline;font-weight:600;margin-top:12px;color:inherit}
 .portal .invite{margin:0;font-size:1.05rem;text-align:left}
 .portal .invite b{background:var(--sun);color:var(--deep);border-radius:8px;padding:0 8px;letter-spacing:.12em}
-.portal .cta{background:var(--sun);color:var(--deep);font-weight:800;border-radius:12px;padding:12px 18px;box-shadow:0 4px 0 #b97f00}
+.portal .cta{background:var(--sun);color:#211006;font-weight:800;border-radius:12px;padding:12px 18px;box-shadow:0 4px 0 #a94512}
 .portal .cta:active{transform:translateY(3px);box-shadow:none}.portal .cta:disabled{opacity:.4;cursor:not-allowed}
 .portal .dark{background:var(--deep);color:#fff;border-radius:12px;padding:10px 18px;font-weight:800}
-.portal .scene{grid-area:art;width:100%}
+.portal .scene{grid-area:art;width:100%;max-width:570px;justify-self:center}
+.portal .crt{position:relative;width:min(100%,520px);margin:38px auto 28px;padding-top:36px}
+.portal .crt-antennas{position:absolute;top:0;left:40%;width:30%;height:62px}
+.portal .crt-antennas i{position:absolute;bottom:0;left:34%;width:5px;height:60px;border-radius:4px;background:#d7c8a7;transform:rotate(-25deg);transform-origin:bottom}
+.portal .crt-antennas i+ i{left:60%;transform:rotate(25deg)}
+.portal .crt-face{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:17px;align-items:center;padding:26px 22px 26px 27px;background:linear-gradient(145deg,#573b82,#261b39 70%);border:5px solid var(--fg-purple);border-radius:52px 52px 44px 44px;box-shadow:inset 0 0 0 4px #17111f,0 22px 0 #1a1424,0 30px 28px #0007}
+.portal .crt-screen{position:relative;aspect-ratio:1.28;border:10px solid #17111f;border-radius:45% / 13%;overflow:hidden;background:#100c18;box-shadow:inset 0 0 24px #000,0 0 0 3px var(--fg-orange)}
+.portal .crt-screen:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#1112 4px 5px),linear-gradient(135deg,#fff2,transparent 34%);border-radius:inherit}
+.portal .crt-card{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;align-items:center;padding:9px 14px 12px;color:var(--fg-cream);text-align:center;opacity:0;transition:opacity .35s ease;background:radial-gradient(ellipse at 50% 20%,#49316d,#100c18 80%)}
+.portal .crt-card.active{opacity:1}
+.portal .crt-card>span{font:700 clamp(.65rem,1.4vw,.9rem) var(--fg-font-body);letter-spacing:.04em;text-shadow:0 2px 6px #000}
+.portal .crt-card svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 3px 4px #0008)}
+.portal .crt-controls{display:flex;flex-direction:column;align-items:center;gap:16px}
+.portal .crt-controls i{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5efe6,#9d83c4 65%,#302141);border:3px solid #211a2d;box-shadow:inset 0 0 0 2px #7848ff}
+.portal .crt-controls i+i{width:32px;height:32px}
+.portal .crt-controls b{width:12px;height:12px;border-radius:50%;background:#76e3bd;box-shadow:0 0 10px #76e3bd}
+.portal .crt-foot{position:absolute;left:12%;right:12%;bottom:-2px;height:22px;background:#211a2d;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%)}
 .portal .fl{animation:fl 6s ease-in-out infinite}.portal .fl:nth-of-type(even){animation-delay:-3s}
 @keyframes fl{50%{transform:translateY(-8px)}}
 .portal details.how{background:var(--panel);margin:0 0 36px;max-width:640px}
@@ -45,7 +67,7 @@ body.portal-on #appnav{display:flex}
 .portal .game:hover,.portal .game:focus-visible{transform:translateY(-6px);box-shadow:0 16px 34px -12px var(--c)}
 .portal .game .pic{display:block;background:var(--c);aspect-ratio:4/3}.portal .game .pic svg{width:100%;height:100%}
 .portal .game .info{padding:13px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.portal .game .info>b{font-family:Unbounded,'Arial Black',sans-serif;font-size:.95rem;line-height:1.2}
+.portal .game .info>b{font-family:var(--fg-font-brand);font-size:1.1rem;line-height:1.1}
 .portal .game .d{color:var(--soft);font-size:.9rem;line-height:1.35;flex:1}
 .portal .meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.78rem;color:var(--soft);flex-wrap:wrap}
 .portal .tag{font-weight:800;font-size:.78rem;border-radius:99px;padding:2px 10px;border:1.5px solid var(--line);color:var(--soft)}
@@ -61,13 +83,13 @@ body.portal-on #appnav{display:flex}
 .portal .leave{border:2px solid var(--line);border-radius:10px;padding:5px 12px;font-weight:600}
 .portal .lob{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;grid-template-areas:"side main opts";gap:20px;align-items:start;padding-bottom:40px}
 .portal .side{grid-area:side;min-width:0}.portal .lob .main{grid-area:main;min-width:0}.portal .opts{grid-area:opts;min-width:0}
-.portal .box{background:var(--deep);border-radius:22px;padding:20px}.portal .box h3{font-size:1rem}
+.portal .box{background:var(--deep);border-radius:var(--fg-radius);padding:20px;box-shadow:var(--fg-shadow)}.portal .box h3{font-size:1rem}
 .portal .ticket{background:var(--sun);color:var(--deep);border-radius:22px 22px 0 0;text-align:center;padding:18px;border-bottom:4px dashed var(--bg)}
 .portal .code{font-size:2.1rem;letter-spacing:.14em;margin:2px 0 10px}
 .portal .ticket .row button{flex:1;border:2px solid var(--deep);border-radius:10px;padding:7px;font-weight:800;font-size:.88rem}
 .portal .ticket .row .fill{background:var(--deep);color:#fff}
 .portal .people{border-radius:0 0 22px 22px}
-.portal .roster-toggle{width:100%;display:flex;justify-content:space-between;font-family:Unbounded,'Arial Black',sans-serif;font-weight:800;font-size:.95rem;padding:0;cursor:default}
+.portal .roster-toggle{width:100%;display:flex;justify-content:space-between;font-family:var(--fg-font-brand);font-weight:700;font-size:1rem;padding:0;cursor:default}
 .portal .roster-toggle .chev{display:none;color:var(--sun);transition:transform .22s}
 .portal .people .count{color:var(--soft);font-size:.85rem;margin:6px 0 8px}
 .portal .pl{background:var(--panel);border-radius:12px;flex-wrap:wrap}
@@ -85,8 +107,8 @@ body.portal-on #appnav{display:flex}
 .portal .picker span{width:68px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--c);flex:none}
 .portal .picker button.on{border-color:var(--c);background:var(--panel)}.portal .picker button.no{opacity:.45}.portal .picker button.no.on{opacity:1}
 .portal .picker button:disabled{cursor:default}
-.portal .seg button{border:2px solid var(--line);border-radius:10px;background:none}
-.portal .seg button.on{background:var(--text);color:var(--deep);border-color:var(--text)}
+.portal .seg button{border:2px solid var(--line);border-radius:10px;background:#100c18;color:var(--text)}
+.portal .seg button.on{background:var(--sun);color:#211006;border-color:var(--sun)}
 .portal .opts #customBox .btn{color:#fff;font-family:inherit}
 .portal .opts .cta{width:100%;margin-top:14px}
 .portal dialog{margin:auto;border:0;border-radius:26px;padding:22px;background:var(--text);color:var(--deep);text-align:center;width:min(360px,92vw);max-height:94vh}
@@ -100,15 +122,17 @@ body.portal-on #appnav{display:flex}
 
 @media(max-width:640px){
  .portal.view{padding-top:0;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
- .portal .plogo{position:static;justify-content:center;padding:16px 16px 10px;flex:none;font-size:1.1rem}.portal .plogo svg{width:36px;height:36px}
+ .portal .plogo{position:static;justify-content:center;padding:8px 0 4px;margin:0 auto;width:min(240px,78vw);flex:none;font-size:1rem}
+ .portal .brand-mark{max-height:60px}.portal .brand-name{font-size:1.5rem}.portal .brand-tagline{font-size:.49rem}
  body.portal-on #appnav{display:grid;grid-template-columns:repeat(3,1fr);top:auto;left:0;right:0;bottom:0;background:rgba(15,11,41,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px}
  #appnav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:14px;font-size:.76rem;padding:8px 4px}
  #appnav svg{display:block}#appnav button.on{background:var(--panel);color:var(--sun)}
  body.portal-on #conn,body.portal-on #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
- body[data-tab="games"] #home>.pw{display:none}
- body[data-tab="home"] #catalog{display:none}
  .portal .hero{padding-top:12px;gap:0}.portal h1{font-size:1.72rem}.portal .title p{font-size:.96rem;margin-top:10px}
- .portal .enter{margin-top:18px;padding:18px;box-shadow:8px 8px 0 var(--violet)}.portal .scene{max-width:270px;margin:18px auto 0}
+ .portal .enter{margin-top:18px;padding:18px;box-shadow:6px 6px 0 var(--violet)}.portal .scene{max-width:340px;margin:18px auto 0}
+ .portal .crt{margin:28px auto 25px;padding-top:25px}.portal .crt-antennas{height:45px}
+ .portal .crt-antennas i{height:44px}.portal .crt-face{grid-template-columns:minmax(0,1fr) 44px;gap:8px;padding:14px 10px 14px 14px;border-radius:32px 32px 26px 26px}
+ .portal .crt-screen{border-width:6px}.portal .crt-controls{gap:9px}.portal .crt-controls i{width:27px;height:27px}.portal .crt-controls i+i{width:22px;height:22px}.portal .crt-controls b{width:8px;height:8px}
  .portal .catalog{background:transparent;padding:4px 0 12px}
  .portal .top{margin-bottom:6px;gap:8px}.portal .top h2{font-size:1.2rem}
  .portal .filters{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none}.portal .filters button{margin:0;flex:none;font-size:.84rem}
@@ -128,4 +152,4 @@ body.portal-on #appnav{display:flex}
  .portal .picker button{flex:0 0 124px;scroll-snap-align:start;flex-direction:column;text-align:center;gap:6px;font-size:.82rem}.portal .picker span{width:100%}
  .portal .box{border-radius:18px;padding:16px}
 }
-@media(prefers-reduced-motion:reduce){.portal .fl{animation:none}}
+@media(prefers-reduced-motion:reduce){.portal .fl{animation:none}.portal .crt-card{transition:none}.portal .crt-card.active{opacity:1}}

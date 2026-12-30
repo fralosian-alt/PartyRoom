@@ -2296,5 +2296,5 @@ var qrcode = function() {
     return qrcode;
 }));
 
-// PartyRoom: única linha acrescentada à biblioteca original (qrcode-generator 1.4.4).
+// FraloGames: única linha acrescentada à biblioteca original (qrcode-generator 1.4.4).
 export default qrcode;

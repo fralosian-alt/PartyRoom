@@ -1,7 +1,6 @@
-# 🗣️ Na Ponta da Língua
+# FraloGames — onde o jogo vira história
 
-Jogo multiplayer em tempo real de letras e temas (estilo jogo de tabuleiro de palavras).
-Uma pessoa cria a sala, copia o link, manda no WhatsApp — os amigos entram direto pelo navegador, cada um no seu celular ou computador. Nada para instalar.
+Portal de jogos multiplayer em tempo real. Uma pessoa cria a sala, copia o link, manda no WhatsApp — os amigos entram direto pelo navegador, cada um no seu celular ou computador. Nada para instalar.
 
 ## Rodar localmente
 
@@ -58,8 +57,9 @@ public/css/                 base, portal e games/tapple
 public/js/core/             conexão, sessão, rotas, som e componentes comuns
 public/js/screens/          início, sala de espera e tela final
 public/js/games/            registro e interface de cada jogo
+public/brand-symbol.svg     símbolo oficial FraloGames e favicon
 public/js/vendor/           biblioteca de QR Code (qrcode-generator 1.4.4, licença MIT)
-public/css/app.css          visual do portal PartyRoom
+public/css/app.css          identidade visual do portal FraloGames
 docs/PERSONA.md             regras e protocolo do Persona
 test/                       testes automatizados (npm test)
 render.yaml                 configuração de deploy no Render

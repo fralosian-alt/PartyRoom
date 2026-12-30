@@ -1,37 +1,37 @@
 /* Persona: tudo restrito a #persona. */
-#persona{background:#17123a;color:#f6f4ff;font-family:Figtree,system-ui,sans-serif}
+#persona{--p-panel:var(--fg-panel);--p-deep:#17111f;background:var(--fg-bg);color:var(--fg-cream);font-family:Figtree,system-ui,sans-serif}
 #persona .pwrap{width:100%;max-width:1100px;margin:0 auto;padding:14px 14px 90px;flex:none}
 #persona .ptop{display:flex;align-items:center;gap:10px}
 #persona h2{flex:1;margin:0;font:800 1.15rem Unbounded,'Arial Black',sans-serif}
-#persona h2 small{display:block;font:600 .8rem Figtree,system-ui,sans-serif;color:#bcb6e4}
-#prClock{font:800 1.4rem Unbounded,'Arial Black',sans-serif;background:#0f0b29;border-radius:14px;padding:6px 12px;color:#ffc13d;font-variant-numeric:tabular-nums}
+#persona h2 small{display:block;font:600 .8rem Figtree,system-ui,sans-serif;color:var(--fg-muted)}
+#prClock{font:800 1.4rem Unbounded,'Arial Black',sans-serif;background:var(--p-deep);border-radius:14px;padding:6px 12px;color:var(--fg-orange);font-variant-numeric:tabular-nums}
 #prClock.fim{color:#ff8f7d}
-#persona .ppanel{background:#f6f4ff;color:#0f0b29;border-radius:22px;padding:18px;margin:14px 0;box-shadow:8px 8px 0 #6f5cff;text-align:center}
+#persona .ppanel{background:var(--fg-cream);color:var(--p-deep);border-radius:22px;padding:18px;margin:14px 0;box-shadow:6px 6px 0 var(--fg-purple);text-align:center}
 #persona h3{font:800 1.05rem Unbounded,'Arial Black',sans-serif;margin:0 0 8px}
 #persona p{margin:8px 0}
-#persona .pbtn{font:800 .95rem Figtree,system-ui,sans-serif;border:2px solid #cfc9f0;background:#fff;color:#0f0b29;border-radius:12px;padding:10px 14px;margin:4px;cursor:pointer}
+#persona .pbtn{font:800 .95rem Figtree,system-ui,sans-serif;border:2px solid #d5ccdf;background:#fff;color:var(--p-deep);border-radius:12px;padding:10px 14px;margin:4px;cursor:pointer}
 #persona .pbtn:disabled{opacity:.45;cursor:not-allowed}
 #persona .pbtn.grande{padding:15px 20px;font-size:1.05rem}
 #persona .pbtn.p-mini{padding:5px 10px;font-size:.82rem}
-#persona .sol{background:#ffc13d;border-color:#ffc13d}
+#persona .sol{background:var(--fg-orange);border-color:var(--fg-orange)}
 #persona .sim{background:#4ee69a;border-color:#4ee69a}
 #persona .nao{background:#ff6b57;border-color:#ff6b57}
-#persona .violeta{background:#6f5cff;border-color:#6f5cff;color:#fff}
+#persona .violeta{background:var(--fg-purple);border-color:var(--fg-purple);color:#fff}
 #persona .linha{display:flex;flex-wrap:wrap;justify-content:center}
-#persona .passo{display:inline-block;background:#0f0b29;color:#ffc13d;border-radius:99px;padding:0 10px;font-weight:800}
+#persona .passo{display:inline-block;background:var(--p-deep);color:var(--fg-orange);border-radius:99px;padding:0 10px;font-weight:800}
 #persona .dica{background:#fff0c7;border-radius:12px;padding:10px;font-weight:600}
-#persona .pequeno{font-size:.83rem;color:#4b4574}
-#persona .aviso{background:#e8e4ff;border-radius:14px;padding:10px;margin-bottom:12px}
+#persona .pequeno{font-size:.83rem;color:#53465f}
+#persona .aviso{background:#e9e1f4;border-radius:14px;padding:10px;margin-bottom:12px}
 #persona .pcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-#persona li{background:#211a4f;border:3px solid transparent;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
-#persona li.vez{border-color:#ffc13d;box-shadow:0 0 22px #ffc13d55}
+#persona li{background:var(--p-panel);border:3px solid transparent;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+#persona li.vez{border-color:var(--fg-orange);box-shadow:0 0 18px #ff762640}
 #persona li.p-off{opacity:.55}
 #persona li header{display:flex;align-items:center;gap:8px;font-weight:800;min-width:0;overflow-wrap:anywhere}
-#persona .ident{background:#0f0b29;border-radius:12px;padding:12px 8px;text-align:center;min-height:84px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
+#persona .ident{background:var(--p-deep);border-radius:12px;padding:12px 8px;text-align:center;min-height:84px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
 #persona .ident b{font:800 .95rem/1.25 Unbounded,'Arial Black',sans-serif}
 #persona .ident .segredo{font-size:2rem;color:#b7a6ff}
-#persona .ident small,#persona li footer,#persona li em{font-size:.78rem;color:#bcb6e4}
+#persona .ident small,#persona li footer,#persona li em{font-size:.78rem;color:var(--fg-muted)}
 #persona li footer{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
-#persona li footer strong{color:#ffc13d}
+#persona li footer strong{color:var(--fg-orange)}
 #persona li .pbtn{margin:0}
 @media(max-width:360px){#persona .pcards{grid-template-columns:1fr}}

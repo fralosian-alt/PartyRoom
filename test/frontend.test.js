@@ -27,6 +27,9 @@ test('todos os arquivos são servidos com o tipo certo e sem cache', async () =>
     assert.match(r.headers.get('content-type'), f.endsWith('.js') ? /javascript/ : /text\/css/, f);
     assert.equal(r.headers.get('cache-control'), 'no-cache', f);
   }
+  const logo = await fetch(`${srv.url}/brand-symbol.svg`);
+  assert.equal(logo.status, 200);
+  assert.match(logo.headers.get('content-type'), /image\/svg\+xml/);
 });
 
 test('index.html usa caminhos absolutos e não tem CSS nem lógica embutidos', () => {
@@ -39,6 +42,57 @@ test('index.html usa caminhos absolutos e não tem CSS nem lógica embutidos', (
     assert.ok(u.startsWith('/'), u);
     assert.ok(fs.existsSync(path.join(PUB, u)), u);
   }
+});
+
+test('Início, Jogos e Sala têm views próprias e a navegação respeita o histórico', () => {
+  const html = ler('index.html');
+  for (const id of ['home', 'games', 'lobby']) {
+    assert.match(html, new RegExp(`<section id="${id}" class="view portal(?: active)?"`));
+  }
+  const games = html.match(/<section id="games"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(games, /id="catalog"/);
+  const home = html.match(/<section id="home"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.doesNotMatch(home, /id="catalog"/);
+  const router = ler('js/core/router.js');
+  assert.match(router, /history\.pushState/);
+  assert.match(router, /addEventListener\('popstate'/);
+  assert.doesNotMatch(router, /scrollIntoView/);
+});
+
+test('marca oficial usa o símbolo aprovado, aparece no favicon e mantém composição responsiva', () => {
+  const html = ler('index.html');
+  const logo = ler('brand-symbol.svg');
+  assert.match(html, /<title>FraloGames — Onde o jogo vira história<\/title>/);
+  assert.match(html, /name="description" content="FraloGames/);
+  assert.match(html, /property="og:title" content="FraloGames/);
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/brand-symbol\.svg"/);
+  assert.equal((html.match(/class="plogo"/g) || []).length, 3);
+  assert.equal((html.match(/class="brand-mark" src="\/brand-symbol\.svg"/g) || []).length, 3);
+  assert.match(html, /class="brand-tagline">Onde o jogo vira história\.<\/span>/);
+  assert.match(logo, /viewBox="0 0 300 270"/);
+  assert.match(logo, /M91 40C96 31 108 29 120 34L235 82/);
+  assert.match(logo, /fill="#ff7626"/);
+  assert.match(logo, /prefers-reduced-motion:reduce/);
+  const styles = ler('css/app.css');
+  assert.match(styles, /grid-template-columns:30% 70%/);
+  assert.match(styles, /--fg-font-brand/);
+});
+
+test('CRT mostra somente minigames disponíveis e alterna respeitando movimento reduzido', () => {
+  const art = ler('js/screens/art.js');
+  const main = ler('js/main.js');
+  const styles = ler('css/app.css');
+  assert.match(main, /CATALOG\.flatMap\(\(g, index\) => isAvailable\(g\)/);
+  assert.match(art, /available\.map\(\(\{name,index\},i\)/);
+  assert.match(main, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(main, /setInterval\(\(\) =>/);
+  assert.match(styles, /\.portal \.crt-card\.active\{opacity:1\}/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
+});
+
+test('fontes públicas não exibem nomes nem slogan da identidade anterior', () => {
+  const text = [...JS, ...CSS, 'index.html'].map(ler).join('\n');
+  assert.doesNotMatch(text, /PartyRoom|Na Ponta da Língua/i);
 });
 
 test('sintaxe dos módulos', () => {

@@ -6,7 +6,7 @@ const rooms = require('../server/core/rooms');
 const { addPlayer, attach } = require('../server/core/players');
 const { handle, disconnect } = require('../server/core/router');
 const persona = require('../server/games/persona');
-const { IDENTITIES } = require('../server/games/persona/identities');
+const { IDENTITIES, validateIdentities } = require('../server/games/persona/identities');
 const h = require('./support/harness');
 
 const NOMES = ['Ana', 'Bia', 'Caio', 'Duda', 'Eva', 'Fabio', 'Gil', 'Hugo', 'Ivo'];
@@ -55,15 +55,34 @@ function sala(t, n, rounds = 1) {
 }
 
 describe('banco de identidades', () => {
-  test('nomes únicos, 7 categorias e dicas que não revelam o nome', () => {
-    assert.ok(IDENTITIES.length >= 140);
+  test('140 nomes únicos, sete categorias equilibradas, dicas preenchidas e estrutura válida', () => {
+    assert.deepEqual(validateIdentities(), []);
+    assert.equal(IDENTITIES.length, 140);
     assert.equal(new Set(IDENTITIES.map((i) => i.name)).size, IDENTITIES.length);
     assert.equal(new Set(IDENTITIES.map((i) => i.category)).size, 7);
+    for (const category of new Set(IDENTITIES.map((i) => i.category))) {
+      assert.equal(IDENTITIES.filter((i) => i.category === category).length, 20, category);
+    }
     const limpa = (s) => s.toLowerCase().split(/[^a-zà-ú]+/).filter((p) => p.length > 3);
     for (const i of IDENTITIES) {
+      assert.ok(i.hint.trim().length > 20, `${i.name}: dica muito curta`);
       const palavras = limpa(i.hint.replace(/^Categoria: [^.]+\./, ''));
       for (const p of limpa(i.name)) assert.ok(!palavras.includes(p), `${i.name}: a dica contém "${p}"`);
     }
+  });
+
+  test('validador sinaliza dados vazios, nomes duplicados e categorias/quantidade incorretas', () => {
+    const problems = validateIdentities([
+      { name: 'Pessoa', category: 'A', hint: 'Uma pista útil.' },
+      { name: 'pessoa', category: 'A', hint: '' },
+      { name: '', category: '', hint: '' },
+    ]);
+    assert.ok(problems.some((p) => p.includes('duplicate name')));
+    assert.ok(problems.some((p) => p.includes('empty name')));
+    assert.ok(problems.some((p) => p.includes('empty category')));
+    assert.ok(problems.some((p) => p.includes('empty hint')));
+    assert.ok(problems.some((p) => p.includes('expected 140 identities')));
+    assert.ok(problems.some((p) => p.includes('expected 7 categories')));
   });
 });
 
@@ -102,26 +121,38 @@ describe('Persona', () => {
     assert.deepEqual(x.ws.map((w) => [w.s.turnPlayerId, w.s.roundEndsAt]), Array(3).fill([x.ws[0].id, 1000 + 10 * 60000]));
   });
 
-  test('Sim e Talvez mantêm a vez, Não passa; respostas não mudam pontos', (t) => {
-    const x = sala(t, 3);
-    x.jogar();
-    const [a, b] = x.ws;
-    for (const value of ['sim', 'talvez']) {
+  for (const value of ['sim', 'nao', 'talvez']) {
+    test(`resposta ${value} encerra a vez e não aceita repetição ou resposta fora da vez`, (t) => {
+      const x = sala(t, 3);
+      x.jogar();
+      const [a, b] = x.ws;
       handle(a, { type: 'ask' });
+      handle(b, { type: 'answer', value }); // fora da vez
       handle(a, { type: 'answer', value });
-      assert.equal(x.room.game.turnId, a.id);
-    }
-    handle(a, { type: 'answer', value: 'nao' }); // sem pergunta em andamento
-    handle(b, { type: 'ask' }); // fora do turno
-    assert.equal(x.room.game.step, 'idle');
-    handle(a, { type: 'ask' });
-    handle(b, { type: 'answer', value: 'nao' });
-    handle(a, { type: 'answer', value: 'quem sabe' });
-    assert.equal(x.room.game.turnId, a.id);
-    handle(a, { type: 'answer', value: 'nao' });
-    assert.equal(x.room.game.turnId, b.id);
-    assert.ok(x.room.players.every((p) => p.game.score === 0 && p.game.roundScore === 0));
-  });
+      assert.equal(x.room.game.turnId, b.id);
+      assert.equal(x.room.game.lastAnswer.by, a.id);
+      assert.equal(x.room.game.lastAnswer.value, value);
+      handle(a, { type: 'answer', value }); // duplicada
+      assert.equal(x.room.game.turnId, b.id);
+      assert.equal(x.room.game.lastAnswer.by, a.id);
+      assert.ok(x.room.players.every((p) => p.game.score === 0 && p.game.roundScore === 0));
+    });
+  }
+
+  for (const n of [2, 3, 4, 8]) {
+    test(`a ordem estabelecida alterna entre todos os elegíveis (${n} jogadores)`, (t) => {
+      const x = sala(t, n);
+      x.jogar();
+      const ordem = x.room.players.map((p) => p.id);
+      for (let i = 0; i < ordem.length * 2; i++) {
+        const atual = x.ativo();
+        assert.equal(atual.id, ordem[i % ordem.length]);
+        handle(atual, { type: 'ask' });
+        handle(atual, { type: 'answer', value: 'sim' });
+      }
+      assert.equal(x.room.game.turnId, ordem[0]);
+    });
+  }
 
   test('cada pergunta dura 10 s', (t) => {
     const x = sala(t, 2);

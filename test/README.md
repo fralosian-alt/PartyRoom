@@ -1,4 +1,4 @@
-# Testes do Na Ponta da Língua
+# Testes do FraloGames
 
     npm install
     npm test      # cerca de 3 minutos; usa os tempos reais do jogo

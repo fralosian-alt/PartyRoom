@@ -12,6 +12,8 @@ export function renderHome() {
   if (inRoom) $('#inRoomCode').textContent = app.S.code;
   if (code) $('#inviteCode').textContent = code;
   const nm = $('#nameInput'); if (!nm.value) nm.value = store.get('npl:name') || '';
+  $('#btnCreate').textContent = app.pendingGameId ? 'Criar sala e jogar' : 'Criar sala';
+  $('#btnJoin').textContent = app.pendingGameId ? 'Entrar e jogar' : 'Entrar na sala';
   const last = store.get('npl:last');
   const back = $('#btnBack');
   if (!code && last && store.get('npl:s:' + last)) { back.hidden = false; back.textContent = `↩ Voltar para a sala ${last}`; back.dataset.code = last; }
@@ -19,10 +21,11 @@ export function renderHome() {
 }
 function nameOrToast() {
   const n = $('#nameInput').value.trim();
-  if (!n) { toast('Digite seu nome primeiro 🙂'); $('#nameInput').focus(); return null; }
+  if (!n || n.length > 16) { toast('Digite um nome válido (até 16 caracteres) 🙂'); $('#nameInput').focus(); return null; }
   store.set('npl:name', n); return n;
 }
 function doJoin(code) {
+  if (app.pending) return;
   const name = nameOrToast(); if (!name) return;
   app.me = {}; app.pending = { type: 'join', code, name };
   if (!send(app.pending)) { toast('Conectando…'); if (!ws || ws.readyState > 1) connect(); }
@@ -30,6 +33,7 @@ function doJoin(code) {
 
 export function initHome() {
   $('#btnCreate').onclick = () => {
+    if (app.pending) return;
     const name = nameOrToast(); if (!name) return;
     app.me = {}; app.pending = { type: 'create', name };
     if (!send(app.pending)) { toast('Conectando…'); if (!ws || ws.readyState > 1) connect(); }

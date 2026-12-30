@@ -12,5 +12,5 @@ export function qrSvg(text) {
     for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
   }
   return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR Code do convite" shape-rendering="crispEdges">` +
-    `<rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#0f0b29"/></svg>`;
+    `<rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#f5efe6"/><path d="${d}" fill="#100c18"/></svg>`;
 }

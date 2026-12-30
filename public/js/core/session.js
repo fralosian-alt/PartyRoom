@@ -18,6 +18,7 @@ export function onMsg(m) {
       toast('Você foi removido da sala.'); return leaveLocal();
     case 'error':
       toast(m.msg || 'Algo deu errado.');
+      app.pending = null;
       if (m.code === 'no_room') { store.del('npl:s:' + (app.me.code || urlCode())); leaveLocal(true); }
       if (m.code === 'bad_token') { store.del('npl:s:' + app.me.code); app.me = { code: app.me.code }; app.S = null; route(); }
       return;
@@ -25,7 +26,7 @@ export function onMsg(m) {
 }
 export function leaveLocal(keepUrl) {
   if (app.me.code) store.del('npl:s:' + app.me.code);
-  app.me = {}; app.S = null; app.prevS = null; app.pending = null; app.tab = 'home'; app.browse = null; resetGame();
+  app.me = {}; app.S = null; app.prevS = null; app.pending = null; app.pendingGameId = null; app.tab = 'home'; app.browse = null; resetGame();
   if (!keepUrl || urlCode()) history.replaceState(null, '', '/');
   route();
 }
