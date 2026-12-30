@@ -113,7 +113,7 @@ describe('seleção de jogo', () => {
     });
     handle(b, { type: 'selectGame', gameId: 'ficticio' }); // não é anfitrião
     const antes = a.msgs.length;
-    for (const gameId of ['persona', '__proto__', 'constructor', undefined, 'tapple']) {
+    for (const gameId of ['mimica', '__proto__', 'constructor', undefined, 'tapple']) {
       handle(a, { type: 'selectGame', gameId });
     }
     assert.equal(a.msgs.length, antes);
@@ -175,7 +175,7 @@ describe('separação dos módulos', () => {
     assert.ok(!requires('games/tapple/index.js').some((r) => /rooms|lobby|router|registry/.test(r)));
   });
   test('os jogos registrados cumprem o contrato', () => {
-    assert.deepEqual([...games.keys()], ['tapple']);
+    assert.deepEqual([...games.keys()], ['tapple', 'persona']);
     for (const jogo of games.values()) {
       assert.equal(typeof jogo.id, 'string');
       assert.ok(Number.isInteger(jogo.minPlayers));

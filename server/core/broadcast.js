@@ -4,7 +4,7 @@
 /** Campos de um participante que são iguais em qualquer jogo. */
 const corePlayer = (p) => ({ id: p.id, name: p.name, color: p.color, connected: p.connected });
 
-function publicState(room) {
+function publicState(room, viewerId) {
   return {
     code: room.code,
     phase: room.phase,
@@ -12,7 +12,7 @@ function publicState(room) {
     hostId: room.hostId,
     now: Date.now(),
     settings: room.settings,
-    ...room.rules.publicState(room, corePlayer),
+    ...room.rules.publicState(room, corePlayer, viewerId),
   };
 }
 
@@ -21,9 +21,10 @@ function send(ws, obj) {
 }
 
 function broadcast(room) {
-  const payload = JSON.stringify({ type: 'state', state: publicState(room) });
+  const each = room.rules.perPlayer; // jogos com informação secreta
+  const same = each ? null : JSON.stringify({ type: 'state', state: publicState(room) });
   for (const p of room.players) {
-    if (p.ws && p.ws.readyState === 1) p.ws.send(payload);
+    if (p.ws && p.ws.readyState === 1) p.ws.send(same ?? JSON.stringify({ type: 'state', state: publicState(room, p.id) }));
   }
 }
 

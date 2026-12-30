@@ -7,9 +7,9 @@ import { renderHome } from '../screens/home.js';
 import { renderLobby } from '../screens/lobby.js';
 import { renderFinal } from '../screens/final.js';
 import { refreshDeck } from '../screens/catalog.js';
-import { currentGame } from '../games/registry.js';
+import { games, currentGame } from '../games/registry.js';
 
-export const resetGame = () => currentGame().reset();
+export const resetGame = () => games.forEach((g) => g.reset());
 
 export function onState(ns) {
   app.prevS = app.S; app.S = ns;
@@ -52,7 +52,7 @@ export function route() {
   const game = currentGame();
   if (app.S.phase === 'lobby') { showPortal(); closeModals(); renderLobby(); }
   else if (app.S.phase === 'final') { show('final'); closeModals(); renderFinal(); }
-  else if (game.phases.includes(app.S.phase)) { document.querySelector('#shareDlg').close(); show('game'); game.render(); }
+  else if (game.phases.includes(app.S.phase)) { document.querySelector('#shareDlg').close(); show(game.viewId || 'game'); game.render(); }
 }
 export function closeModals() {
   $$('.modal').forEach((m) => m.classList.remove('open'));

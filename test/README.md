@@ -3,7 +3,7 @@
     npm install
     npm test      # cerca de 3 minutos; usa os tempos reais do jogo
 
-Resultado esperado: 61 testes, 59 aprovados, 0 falhas e 2 `todo` (D2 e D3).
+Resultado esperado: 86 testes, 84 aprovados, 0 falhas e 2 `todo` (D2 e D3).
 Nos testes `todo`, a saída mostra `not ok ... # TODO`; isso não reprova a suíte.
 
 | Arquivo | Cobertura |
@@ -16,6 +16,7 @@ Nos testes `todo`, a saída mostra `not ok ... # TODO`; isso não reprova a suí
 | `protocolo.test.js` | mensagens WebSocket idênticas às gravadas antes da separação em módulos |
 | `frontend.test.js` | arquivos do navegador, importações e regras de dependência |
 | `d4-duas-abas.test.js` | duas abas na mesma sala não se derrubam em ciclo (D4) |
+| `persona.test.js` | regras, segredo, turnos, votação, relógios e pontuação do Persona |
 | `qr.test.js` | geração do QR Code do convite |
 | `nucleo.test.js` | núcleo com jogo fictício, temporizadores e separação dos módulos |
 | `defeitos-conhecidos.test.js` | D2 e D3, pendentes |

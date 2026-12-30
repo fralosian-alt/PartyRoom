@@ -35,8 +35,12 @@ function join(ws, msg) {
   const same = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
   if (same) {
     if (same.connected) return send(ws, { type: 'error', msg: 'Esse nome já está em uso na sala.' });
+    if (room.phase !== 'lobby' && room.rules.protectSeats) {
+      return send(ws, { type: 'error', msg: 'Partida em andamento: volte pelo mesmo navegador em que você entrou.' });
+    }
     attach(ws, room, same); // retomada pelo nome (ex.: limpou o navegador)
     ensureHost(room);
+    room.rules.onPresence?.(room);
     sendJoined(ws, room, same);
     return broadcast(room);
   }
@@ -57,6 +61,7 @@ function rejoin(ws, msg) {
   attach(ws, room, p);
   ensureHost(room);
   sendJoined(ws, room, p);
+  room.rules.onPresence?.(room);
   broadcast(room);
 }
 
@@ -116,6 +121,8 @@ function start({ ws, room, isHost }) {
   room.players = room.players.filter((p) => p.connected); // ver D3 em test/DEFEITOS.md
   const min = room.rules.minPlayers;
   if (room.players.length < min) return send(ws, { type: 'error', msg: `São necessários pelo menos ${min} jogadores conectados.` });
+  const max = room.rules.maxPlayers;
+  if (max && room.players.length > max) return send(ws, { type: 'error', msg: `Este jogo aceita no máximo ${max} jogadores.` });
   const problem = room.rules.startError(room);
   if (problem) return send(ws, { type: 'error', msg: problem });
   room.rules.start(room);
@@ -141,6 +148,7 @@ function leave({ ws, room, player }) {
     player.ws = null;
     player.lastSeen = Date.now();
     ensureHost(room);
+    room.rules.onPresence?.(room);
     broadcast(room);
   }
 }
@@ -155,6 +163,7 @@ function disconnect(ws) {
   player.lastSeen = Date.now();
   room.lastActive = Date.now();
   ensureHost(room);
+  room.rules.onPresence?.(room);
   broadcast(room);
 }
 
