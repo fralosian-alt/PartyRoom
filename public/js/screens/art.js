@@ -26,7 +26,7 @@ export const ART=[
 ];
 export const scene=(available)=>`<div class="crt" aria-hidden="true">
   <div class="crt-antennas"><i></i><i></i></div>
-  <div class="crt-face"><div class="crt-screen">${available.map(({name,index},i)=>`<div class="crt-card${i===0?' active':''}"><span>${name}</span>${svg(ART[index]())}</div>`).join('')}</div>
+  <div class="crt-face"><div class="crt-screen"><div class="crt-card crt-brand active"><span>FraloGames</span><div class="crt-symbol"></div></div>${available.map(({name,index})=>`<div class="crt-card"><span>${name}</span>${svg(ART[index]())}</div>`).join('')}</div>
     <div class="crt-controls"><i></i><i></i><b></b></div>
   </div><div class="crt-foot"></div>
 </div>`;

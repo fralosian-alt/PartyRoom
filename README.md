@@ -58,6 +58,7 @@ public/js/core/             conexão, sessão, rotas, som e componentes comuns
 public/js/screens/          início, sala de espera e tela final
 public/js/games/            registro e interface de cada jogo
 public/brand-symbol.svg     símbolo oficial FraloGames e favicon
+public/js/brand/            símbolo animado, TV CRT e transições
 public/js/vendor/           biblioteca de QR Code (qrcode-generator 1.4.4, licença MIT)
 public/css/app.css          identidade visual do portal FraloGames
 docs/PERSONA.md             regras e protocolo do Persona

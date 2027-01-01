@@ -13,6 +13,9 @@ const relogio = (ms) => {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 };
 
+let escolhendo = false; // escolhendo a quem pedir a dica
+const TIPO = { identity: 'o seu personagem', category: 'a categoria do seu personagem' };
+
 function cartao(s, p) {
   const eu = p.id === app.me.id;
   const vez = s.turnPlayerId === p.id;
@@ -26,7 +29,10 @@ function cartao(s, p) {
   if (s.phase === 'check' && !eu && p.connected) {
     if (s.you.refused.includes(p.id)) troca = '<em>preferiu manter</em>';
     else if (s.you.asked.includes(p.id)) troca = '<em>pedido enviado…</em>';
-    else troca = btn('swapRequest', 'Pedir troca', 'p-mini', `data-target="${p.id}" ${s.you.swapsLeft ? '' : 'disabled'}`);
+    else {
+      troca = btn('swapRequest', 'Trocar personagem', 'p-mini', `data-target="${p.id}" data-kind="identity"`);
+      if (s.settings.categories.length > 1) troca += btn('swapRequest', 'Trocar categoria', 'p-mini', `data-target="${p.id}" data-kind="category"`);
+    }
   }
   return `<li class="${vez ? 'vez' : ''} ${eu ? 'eu' : ''} ${p.connected ? '' : 'p-off'}">
     <header>${avatar(p)}<span>${esc(p.name)}${eu ? ' (você)' : ''}</span></header>
@@ -39,9 +45,9 @@ function painel(s) {
   const host = s.hostId === app.me.id;
   const eu = s.players.find((p) => p.id === app.me.id);
   if (s.phase === 'check') {
-    const pedidos = s.you.incoming.map((id) => `<div class="aviso"><p><b>${nome(s, id)}</b> pediu para trocar a sua identidade.</p>
-      ${btn('swapAnswer', 'Alterar', 'sol', `data-from="${id}" data-change="1"`)}${btn('swapAnswer', 'Manter', '', `data-from="${id}"`)}</div>`).join('');
-    return `${pedidos}<h3>Confira as identidades</h3><p>Se alguém recebeu uma difícil demais, peça a troca. Restam ${s.you.swapsLeft} pedidos. O relógio começa quando todos estiverem prontos.</p>
+    const pedidos = s.you.incoming.map(({ from, kind }) => `<div class="aviso"><p><b>${nome(s, from)}</b> pediu para trocar ${TIPO[kind]}.</p>
+      ${btn('swapAnswer', 'Alterar', 'sol', `data-from="${from}" data-change="1"`)}${btn('swapAnswer', 'Manter', '', `data-from="${from}"`)}</div>`).join('');
+    return `${pedidos}<h3>Confira as identidades</h3><p>Se alguém recebeu uma difícil demais, peça a troca do personagem ou da categoria. O relógio começa quando todos estiverem prontos.</p>
       ${btn('ready', eu.ready ? 'Cancelar prontidão' : 'Pronto', eu.ready ? '' : 'sol grande', `data-value="${eu.ready ? '' : '1'}"`)}`;
   }
   if (s.phase === 'roundResult') {
@@ -50,7 +56,12 @@ function painel(s) {
       : '<p>Aguardando o anfitrião continuar…</p>'}`;
   }
   const meu = s.turnPlayerId === app.me.id;
-  const dica = s.you.hint ? `<p class="dica">💡 ${esc(s.you.hint)}</p>` : '';
+  const eraVez = meu && s.step === 'idle';
+  if (!eraVez) escolhendo = false;
+  const ajudar = s.you.helpFrom.map((id) => `<div class="aviso"><p><b>${nome(s, id)}</b> pediu uma dica. Ajude em voz alta, sem dizer o nome.</p>${btn('helpDone', 'Dica dada', 'sol', `data-from="${id}"`)}</div>`).join('');
+  const ajudante = s.you.helper && s.players.find((p) => p.id === s.you.helper);
+  const podePedir = !ajudante || (!s.you.helpDone && !ajudante.connected);
+  const dica = !ajudante ? '' : `<p class="dica">💡 ${s.you.helpDone ? `${esc(ajudante.name)} já deu a sua dica.` : `Você pediu uma dica a ${esc(ajudante.name)}.`}</p>`;
   const conta = `<span class="passo" data-ate="${s.stepEndsAt}"></span>`;
   let corpo;
   if (!s.turnPlayerId) corpo = '<h3>Aguardando reconexão…</h3>';
@@ -61,18 +72,18 @@ function painel(s) {
   } else if (s.step === 'guess') {
     corpo = `<h3>${meu ? 'Fale em voz alta quem você é!' : `Ouça o palpite de ${nome(s, s.turnPlayerId)}`} ${conta}</h3>`;
   } else if (meu) {
-    const pergunta = s.step === 'question'
-      ? `<p>Faça sua pergunta e registre a resposta do grupo. ${conta}</p><div class="linha">${btn('answer', 'Sim', 'sim grande', 'data-value="sim"')}${btn('answer', 'Não', 'nao grande', 'data-value="nao"')}${btn('answer', 'Talvez', 'grande', 'data-value="talvez"')}</div>`
-      : btn('ask', '❓ Fazer pergunta (10 s)', 'sol grande', s.timeUp ? 'disabled' : '');
-    corpo = `<h3>Sua vez!</h3>${pergunta}<div class="linha">${s.step === 'idle' ? btn('guess', '🎤 Responder', 'violeta') : ''}
-      ${btn('hint', s.you.hint ? '💡 Dica usada' : '💡 Dica (−25)', '', s.you.hint ? 'disabled' : '')}${btn('giveUp', 'Desistir')}</div>
-      <p class="pequeno">Toda resposta encerra sua vez; depois de sua participação, o próximo jogador assume.</p>`;
+    const escolha = !escolhendo ? '' : `<div class="aviso"><p>A quem pedir a dica? (−25 pontos)</p>${s.players.filter((p) => p.id !== app.me.id && p.connected)
+      .map((p) => btn('hint', esc(p.name), '', `data-target="${p.id}"`)).join('')}${btn('pickHint', 'Cancelar', 'p-mini')}</div>`;
+    corpo = `<h3>Sua vez!</h3><p>Faça sua pergunta em voz alta e registre a resposta.</p>
+      <div class="linha">${btn('answer', 'Sim', 'sim grande', 'data-value="sim"')}${btn('answer', 'Não', 'nao grande', 'data-value="nao"')}${btn('answer', 'Talvez', 'grande', 'data-value="talvez"')}</div>
+      <div class="linha">${btn('guess', '🎤 Responder', 'violeta')}${btn('pickHint', podePedir ? '💡 Dica' : '💡 Dica usada', '', podePedir ? '' : 'disabled')}${btn('giveUp', 'Desistir')}</div>${escolha}
+      <p class="pequeno">Toda resposta encerra sua vez.</p>`;
   } else {
-    corpo = `<h3>Vez de ${nome(s, s.turnPlayerId)}</h3><p>Responda em voz alta: sim, não ou talvez. Sua resposta encerra a vez e passa a participação adiante. ${s.step === 'question' ? conta : ''}</p>`;
+    corpo = `<h3>Vez de ${nome(s, s.turnPlayerId)}</h3><p>Responda em voz alta: sim, não ou talvez.</p>`;
   }
   const ultima = s.lastAnswer ? `<p class="pequeno">Última resposta registrada: ${nome(s, s.lastAnswer.by)}, <b>${RESPOSTA[s.lastAnswer.value]}</b></p>` : '';
   const palpite = s.lastGuess ? `<p class="pequeno">Último palpite (${nome(s, s.lastGuess.by)}): <b>${s.lastGuess.ok === null ? 'sem votantes' : s.lastGuess.ok ? 'confirmado' : 'recusado'}</b></p>` : '';
-  return corpo + dica + ultima + palpite;
+  return ajudar + corpo + dica + ultima + palpite;
 }
 
 function render() {
@@ -107,14 +118,25 @@ function mount() {
     const b = e.target.closest('button[data-act]');
     if (!b) return;
     const d = b.dataset;
+    if (d.act === 'pickHint') { escolhendo = !escolhendo; return render(); }
+    if (d.act === 'hint') escolhendo = false;
     if (d.act === 'giveUp' && !confirm('Desistir desta rodada? Sua pontuação nela será zero.')) return;
     const msg = { type: d.act };
     if (d.target) msg.target = d.target;
+    if (d.kind) msg.kind = d.kind;
     if (d.from) { msg.from = d.from; msg.change = !!d.change; }
     if (d.act === 'ready') msg.value = !!d.value;
     if (d.act === 'answer') msg.value = d.value;
     if (d.act === 'vote') msg.approve = !!d.approve;
     act(msg);
+  });
+  // Categorias: mesmos chips do Tapple; o servidor só aceita do anfitrião e compartilha com todos.
+  $('#settings').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-pcat]');
+    if (!b) return;
+    const cur = new Set(app.S.settings.categories);
+    cur.has(b.dataset.pcat) ? cur.delete(b.dataset.pcat) : cur.add(b.dataset.pcat);
+    act({ type: 'settings', settings: { categories: [...cur] } });
   });
   setInterval(tick, 200);
 }
@@ -122,6 +144,7 @@ function mount() {
 function renderSettings(s, host, seg) {
   $('#customBox').hidden = true;
   $('#settings').innerHTML = `<div class="setrow"><p>Rodadas</p><div class="seg">${[1, 3, 5].map((n) => `<button data-k="rounds" data-v="${n}" class="${s.settings.rounds === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    <div class="setrow"><label class="lb">🃏 Categorias</label><div class="chips">${s.categories.map((c) => `<button data-pcat="${esc(c)}" class="${s.settings.categories.includes(c) ? 'on' : ''}" aria-pressed="${s.settings.categories.includes(c)}">${esc(c)}</button>`).join('')}</div></div>
     <p class="hint">Tempo de cada rodada: ${Math.max(1, Math.min(s.players.length, 8) - 1) * 5} min. De 2 a 8 jogadores.</p>`;
 }
 
@@ -130,17 +153,19 @@ export default {
   viewId: 'persona',
   phases: ['check', 'turn', 'roundResult'],
   mount,
-  reset() {},
+  reset() { escolhendo = false; },
   render,
   onStateChange(p, s) {
     if (s.gameId !== 'persona' || !s.you || !p.you) return;
     if (s.turnPlayerId === app.me.id && p.turnPlayerId !== app.me.id) { beep(880, .15); toast('Sua vez!'); }
     if (s.step === 'vote' && p.step !== 'vote' && s.turnPlayerId !== app.me.id) beep(520, .2);
-    if (s.you.incoming.length > p.you.incoming.length) { beep(600, .12); toast('Pediram para trocar sua identidade'); }
+    if (s.you.incoming.length > p.you.incoming.length) { beep(600, .12); toast('Chegou um pedido de troca'); }
+    if (s.you.helpFrom.length > p.you.helpFrom.length) { beep(600, .12); toast('Pediram uma dica para você'); }
   },
   lobby: {
     render: renderSettings,
-    startBlocker: (s) => (s.players.length > 8 ? 'O Persona aceita no máximo 8 jogadores.' : null),
+    startBlocker: (s) => (s.players.length > 8 ? 'O Persona aceita no máximo 8 jogadores.'
+      : s.settings.categories.length ? null : 'Selecione pelo menos uma categoria.'),
   },
   final: {
     subtitle: (iWon) => (iWon ? '🎉 Parabéns, grande dedução!' : 'Boa partida! Quem sabe na próxima…'),

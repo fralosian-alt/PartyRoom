@@ -8,11 +8,15 @@ import { renderLobby } from '../screens/lobby.js';
 import { renderFinal } from '../screens/final.js';
 import { refreshDeck } from '../screens/catalog.js';
 import { games, currentGame } from '../games/registry.js';
+import { playBrandTransition, cancelBrandTransition } from '../brand/transition.js';
 
 export const resetGame = () => games.forEach((g) => g.reset());
 
 export function onState(ns) {
   app.prevS = app.S; app.S = ns;
+  // Revanche: volta do jogo para a sala. Se uma partida começar, a transição sai na hora.
+  if (app.prevS?.phase === 'final' && ns.phase === 'lobby') playBrandTransition();
+  else if (ns.phase !== 'lobby') cancelBrandTransition();
   seedClock(ns.now);
   // Ao chegar à sala de espera (entrada, reconexão do zero ou revanche), abre a aba Sala.
   if (ns.phase === 'lobby' && app.prevS?.phase !== 'lobby') { app.tab = 'lobby'; app.browse = null; }
@@ -47,6 +51,7 @@ function showPortal() {
   show(app.tab === 'lobby' ? 'lobby' : app.tab === 'games' ? 'games' : 'home');
 }
 export function goTab(tab) {
+  if (app.tab === 'home' && tab === 'games') playBrandTransition();
   if (!['home', 'games', 'lobby'].includes(tab)) return;
   if (app.tab !== tab) {
     const url = `${location.pathname}${location.search}#${tab}`;

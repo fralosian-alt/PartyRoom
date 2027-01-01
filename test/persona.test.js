@@ -126,7 +126,6 @@ describe('Persona', () => {
       const x = sala(t, 3);
       x.jogar();
       const [a, b] = x.ws;
-      handle(a, { type: 'ask' });
       handle(b, { type: 'answer', value }); // fora da vez
       handle(a, { type: 'answer', value });
       assert.equal(x.room.game.turnId, b.id);
@@ -147,22 +146,20 @@ describe('Persona', () => {
       for (let i = 0; i < ordem.length * 2; i++) {
         const atual = x.ativo();
         assert.equal(atual.id, ordem[i % ordem.length]);
-        handle(atual, { type: 'ask' });
         handle(atual, { type: 'answer', value: 'sim' });
       }
       assert.equal(x.room.game.turnId, ordem[0]);
     });
   }
 
-  test('cada pergunta dura 10 s', (t) => {
+  test('responde direto, sem etapa de pergunta e sem limite por pergunta', (t) => {
     const x = sala(t, 2);
     x.jogar();
-    handle(x.ativo(), { type: 'ask' });
-    x.tick(9999);
-    assert.equal(x.room.game.step, 'question');
-    x.tick(1);
-    assert.equal(x.room.game.step, 'idle');
-    assert.equal(x.room.game.turnId, x.ws[0].id);
+    handle(x.ws[0], { type: 'ask' }); // mensagem que não existe mais
+    x.tick(60000);
+    assert.deepEqual([x.room.game.step, x.room.game.turnId], ['idle', x.ws[0].id]);
+    handle(x.ws[0], { type: 'answer', value: 'talvez' });
+    assert.equal(x.room.game.turnId, x.ws[1].id);
   });
 
   test('palpite: 10 s para falar, 10 s para votar, sem voto próprio', (t) => {
@@ -218,7 +215,7 @@ describe('Persona', () => {
     const x = sala(t, 3);
     x.jogar();
     const a = x.ativo();
-    handle(a, { type: 'hint' });
+    handle(a, { type: 'hint', target: x.ws[2].id });
     handle(a, { type: 'guess' });
     disconnect(a);
     assert.equal(x.room.game.turnId, x.ws[1].id);
@@ -228,22 +225,38 @@ describe('Persona', () => {
     handle(outro, { type: 'join', code: x.room.code, name: 'Ana' });
     assert.match(outro.erro, /mesmo navegador/, 'não se assume a vaga pelo nome');
     handle(novo, { type: 'rejoin', code: x.room.code, token: x.j(a).token });
-    assert.ok(novo.s.you.hint);
+    assert.equal(novo.s.you.helper, x.ws[2].id);
     assert.equal(novo.s.players.find((p) => p.id === a.id).identity, null);
   });
 
-  test('uma dica por rodada, só para quem pediu, descontada no acerto', (t) => {
-    const x = sala(t, 2);
+  test('dica é um pedido a outro participante: um por rodada, sem texto automático, desconta 25', (t) => {
+    const x = sala(t, 3);
     x.jogar();
-    const [a, b] = x.ws;
-    handle(b, { type: 'hint' }); // fora do turno
-    handle(a, { type: 'hint' });
-    handle(a, { type: 'hint' });
-    assert.match(a.s.you.hint, /^Categoria: /);
-    assert.equal(b.s.you.hint, null);
-    assert.equal(b.s.players.find((p) => p.id === a.id).usedHint, true);
-    x.palpite([true]);
+    const [a, b, c] = x.ws;
+    handle(b, { type: 'hint', target: c.id }); // fora do turno
+    handle(a, { type: 'hint' }); // sem escolher ninguém
+    handle(a, { type: 'hint', target: a.id });
+    assert.equal(x.j(a).game.helper, null);
+    handle(a, { type: 'hint', target: b.id });
+    handle(a, { type: 'hint', target: c.id }); // segunda na mesma rodada
+    assert.deepEqual([b.s.you.helpFrom, c.s.you.helpFrom], [[a.id], []]);
+    assert.ok(!JSON.stringify(x.ws.map((w) => w.msgs)).includes('Categoria: '), 'nenhuma dica do banco é enviada');
+    handle(c, { type: 'helpDone', from: a.id }); // não foi chamado
+    assert.equal(a.s.you.helpDone, false);
+    handle(b, { type: 'helpDone', from: a.id });
+    assert.deepEqual([a.s.you.helpDone, b.s.you.helpFrom], [true, []]);
+    x.palpite([true, true]);
     assert.equal(x.j(a).game.roundScore, 100 + x.room.game.bonus - 25);
+  });
+
+  test('se quem ia ajudar cair antes, dá para pedir a outra pessoa', (t) => {
+    const x = sala(t, 3);
+    x.jogar();
+    const [a, b, c] = x.ws;
+    handle(a, { type: 'hint', target: b.id });
+    disconnect(b);
+    handle(a, { type: 'hint', target: c.id });
+    assert.equal(x.j(a).game.helper, c.id);
   });
 
   test('bônus proporcional ao tempo, erros descontam 10, desistência vale 0', (t) => {
@@ -271,27 +284,84 @@ describe('Persona', () => {
     const x = sala(t, 4);
     x.iniciar();
     const [a, b, c, d] = x.ws;
-    const de = () => x.room.game.identities.get(b.id).name;
-    const antes = de();
+    const de = (w) => x.room.game.identities.get(w.id);
+    const antes = de(b).name;
     handle(a, { type: 'swapRequest', target: b.id });
     handle(a, { type: 'swapRequest', target: a.id });
-    assert.deepEqual(b.s.you.incoming, [a.id]);
+    assert.deepEqual(b.s.you.incoming, [{ from: a.id, kind: 'identity' }]);
     assert.deepEqual([c.s.you.incoming, d.s.you.incoming], [[], []]);
     handle(b, { type: 'swapAnswer', from: a.id, change: false });
-    assert.equal(de(), antes);
+    assert.equal(de(b).name, antes);
     handle(a, { type: 'swapRequest', target: b.id });
+    handle(a, { type: 'swapRequest', target: b.id, kind: 'category' }); // recusa vale para os dois tipos
     assert.deepEqual(b.s.you.incoming, []);
     assert.deepEqual(a.s.you.refused, [b.id]);
     handle(c, { type: 'swapRequest', target: b.id });
     handle(b, { type: 'swapAnswer', from: c.id, change: true });
-    assert.notEqual(de(), antes);
-    assert.ok(!JSON.stringify(b.msgs).includes(JSON.stringify(de())));
-    handle(a, { type: 'swapRequest', target: c.id });
-    handle(a, { type: 'swapRequest', target: d.id }); // terceiro pedido: limite de 2
-    assert.deepEqual(d.s.you.incoming, []);
+    assert.notEqual(de(b).name, antes);
+    assert.ok(!JSON.stringify(b.msgs).includes(JSON.stringify(de(b).name)));
     x.prontos();
     handle(d, { type: 'swapRequest', target: a.id }); // depois do início não há troca
     assert.deepEqual(a.s.you.incoming, []);
+  });
+
+  test('não há limite de pedidos, mesmo esgotando as identidades da categoria', (t) => {
+    const x = sala(t, 8);
+    handle(x.ws[0], { type: 'settings', settings: { categories: ['Animal'] } });
+    x.iniciar();
+    const [a, b] = x.ws;
+    for (let i = 0; i < 40; i++) {
+      const antes = x.room.game.identities.get(b.id).name;
+      handle(a, { type: 'swapRequest', target: b.id });
+      handle(b, { type: 'swapAnswer', from: a.id, change: true });
+      const nomes = [...x.room.game.identities.values()].map((v) => v.name);
+      assert.notEqual(x.room.game.identities.get(b.id).name, antes);
+      assert.equal(new Set(nomes).size, 8);
+    }
+    for (const w of x.ws.slice(1)) handle(a, { type: 'swapRequest', target: w.id });
+    assert.ok(x.ws.slice(1).every((w) => w.s.you.incoming.length === 1));
+  });
+
+  test('troca de categoria muda a categoria sem revelar a identidade ao dono', (t) => {
+    const x = sala(t, 3);
+    handle(x.ws[0], { type: 'settings', settings: { categories: ['Animal', 'Objeto'] } });
+    x.iniciar();
+    const [a, b] = x.ws;
+    for (let i = 0; i < 6; i++) {
+      const antes = x.room.game.identities.get(b.id);
+      handle(a, { type: 'swapRequest', target: b.id, kind: 'category' });
+      assert.deepEqual(b.s.you.incoming, [{ from: a.id, kind: 'category' }]);
+      handle(b, { type: 'swapAnswer', from: a.id, change: true });
+      const depois = x.room.game.identities.get(b.id);
+      assert.notEqual(depois.category, antes.category);
+      assert.equal(b.s.players.find((p) => p.id === b.id).identity, null);
+      assert.ok(!JSON.stringify(b.msgs).includes(JSON.stringify(depois.name)));
+    }
+    handle(a, { type: 'swapRequest', target: b.id, kind: 'qualquer' });
+    assert.deepEqual(b.s.you.incoming, []);
+  });
+
+  test('com uma só categoria não existe troca de categoria', (t) => {
+    const x = sala(t, 2);
+    handle(x.ws[0], { type: 'settings', settings: { categories: ['Animal'] } });
+    x.iniciar();
+    handle(x.ws[0], { type: 'swapRequest', target: x.ws[1].id, kind: 'category' });
+    assert.deepEqual(x.ws[1].s.you.incoming, []);
+  });
+
+  test('sorteio só nas categorias escolhidas, compartilhadas com todos; sem nenhuma não começa', (t) => {
+    const x = sala(t, 8);
+    const [host, b] = x.ws;
+    handle(b, { type: 'settings', settings: { categories: [] } }); // convidado não altera
+    assert.equal(x.room.settings.categories.length, 7);
+    handle(host, { type: 'settings', settings: { categories: [] } });
+    handle(host, { type: 'start' });
+    assert.match(host.erro, /pelo menos uma categoria/);
+    assert.equal(x.room.phase, 'lobby');
+    handle(host, { type: 'settings', settings: { categories: ['Profissão', 'inexistente', 'Objeto'] } });
+    assert.deepEqual(b.s.settings.categories, ['Objeto', 'Profissão']);
+    x.iniciar();
+    assert.ok([...x.room.game.identities.values()].every((i) => ['Objeto', 'Profissão'].includes(i.category)));
   });
 
   test('relógio zerado: a ação em curso termina e ninguém começa outra', (t) => {
@@ -312,18 +382,10 @@ describe('Persona', () => {
     assert.ok(x.j(a).game.score >= 100);
   });
 
-  test('relógio zerado sem ação encerra na hora; pergunta iniciada ganha os 10 s', (t) => {
-    const x = sala(t, 2, 3);
+  test('relógio zerado sem ação em andamento encerra na hora', (t) => {
+    const x = sala(t, 2);
     x.jogar();
     x.tick(5 * 60000);
-    assert.equal(x.room.phase, 'roundResult');
-    handle(x.ws[0], { type: 'nextRound' });
-    x.prontos();
-    x.tick(5 * 60000 - 1000);
-    handle(x.ativo(), { type: 'ask' });
-    x.tick(9999);
-    assert.equal(x.room.phase, 'turn');
-    x.tick(1);
     assert.equal(x.room.phase, 'roundResult');
   });
 
@@ -334,11 +396,11 @@ describe('Persona', () => {
       const vistas = new Set();
       for (let r = 1; r <= rounds; r++) {
         assert.equal(x.room.game.round, r);
-        assert.ok(x.room.players.every((p) => !p.game.hint && p.game.status === 'playing' && !p.game.ready));
+        assert.ok(x.room.players.every((p) => !p.game.helper && p.game.status === 'playing' && !p.game.ready));
         vistas.add([...x.room.game.identities.values()].map((i) => i.name).join());
         x.prontos();
         assert.equal(x.room.game.roundEndsAt - Date.now(), 5 * 60000);
-        handle(x.ativo(), { type: 'hint' });
+        handle(x.ativo(), { type: 'hint', target: x.outros()[0].id });
         x.palpite([true]);
         x.palpite([true]);
         assert.equal(x.room.phase, 'roundResult');

@@ -2,7 +2,7 @@
 /*
  * Persona: dedução. Cada um vê as identidades dos outros, nunca a própria.
  * Fases: check (conferência e "Pronto") → turn → roundResult → check … → final.
- * Passos do turno: idle → question (10 s) | guess (10 s) → vote (10 s).
+ * Passos do turno: idle → guess (10 s) → vote (10 s). Qualquer resposta passa a vez.
  * O servidor envia um estado diferente para cada participante (perPlayer).
  */
 const { IDENTITIES } = require('./identities');
@@ -17,7 +17,8 @@ const BASE = 100;
 const MAX_BONUS = 50;
 const HINT_COST = 25;
 const WRONG_COST = 10;
-const MAX_SWAPS = 2; // pedidos por jogador em cada rodada
+const SWAP_KINDS = ['identity', 'category'];
+const CATEGORIES = [...new Set(IDENTITIES.map((i) => i.category))];
 const ANSWERS = ['sim', 'nao', 'talvez'];
 
 const createState = () => ({
@@ -27,16 +28,22 @@ const createState = () => ({
 });
 
 const newPlayerState = () => ({
-  score: 0, roundScore: 0, status: 'playing', ready: false, hint: null, errors: 0,
-  incoming: new Set(), blocked: new Set(), sent: 0,
+  score: 0, roundScore: 0, status: 'playing', ready: false, helper: null, helpDone: false, errors: 0,
+  incoming: new Map(), blocked: new Set(), // incoming: quem pediu → tipo de troca
 });
 
 const connected = (room) => room.players.filter((p) => p.connected);
 const canPlay = (p) => p.connected && p.game.status === 'playing';
 
-function draw(g) {
-  const free = IDENTITIES.filter((i) => !g.used.has(i.name));
-  const pick = shuffle([...free])[0];
+/**
+ * Sorteia só dentro das categorias escolhidas. Prefere identidades ainda não usadas na rodada;
+ * se acabarem (muitas trocas), reaproveita as que ninguém está segurando.
+ */
+function draw(g, categories, current) {
+  const held = new Set([...g.identities.values()].map((i) => i.name));
+  const pool = IDENTITIES.filter((i) => categories.includes(i.category) && !held.has(i.name) && i.name !== current);
+  const fresh = pool.filter((i) => !g.used.has(i.name));
+  const pick = shuffle([...(fresh.length ? fresh : pool)])[0];
   g.used.add(pick.name);
   return pick;
 }
@@ -49,7 +56,7 @@ function startRound(room) {
   g.identities = new Map();
   for (const p of room.players) {
     p.game = { ...newPlayerState(), score: p.game.score };
-    g.identities.set(p.id, draw(g));
+    g.identities.set(p.id, draw(g, room.settings.categories));
   }
   Object.assign(g, {
     roundEndsAt: 0, timeUp: false, turnId: null, lastTurnId: null, step: 'idle', stepEndsAt: 0,
@@ -139,7 +146,7 @@ function resolveVote(room) {
   const ok = yes * 2 > eligible.length; // maioria simples estrita; quem não votou não confirma
   if (ok) {
     p.game.status = 'solved';
-    p.game.roundScore = Math.max(0, BASE + g.bonus - (p.game.hint ? HINT_COST : 0) - p.game.errors * WRONG_COST);
+    p.game.roundScore = Math.max(0, BASE + g.bonus - (p.game.helper ? HINT_COST : 0) - p.game.errors * WRONG_COST);
   } else {
     p.game.errors += 1;
   }
@@ -201,18 +208,20 @@ function publicState(room, corePlayer, viewerId) {
         roundScore: reveal ? p.game.roundScore : 0,
         status: p.game.status,
         ready: p.game.ready,
-        usedHint: !!p.game.hint,
+        usedHint: !!p.game.helper,
         identity: identity ? { name: identity.name, category: identity.category } : null,
       };
     }),
     you: me ? {
-      hint: me.game.hint,
-      incoming: [...me.game.incoming],
+      helper: me.game.helper,
+      helpDone: me.game.helpDone,
+      helpFrom: room.players.filter((p) => p.game.helper === me.id && !p.game.helpDone).map((p) => p.id),
+      incoming: [...me.game.incoming].map(([from, kind]) => ({ from, kind })),
       asked: room.players.filter((p) => p.game.incoming.has(me.id)).map((p) => p.id),
       refused: room.players.filter((p) => p.game.blocked.has(me.id)).map((p) => p.id),
-      swapsLeft: MAX_SWAPS - me.game.sent,
       voted: g.votes.has(me.id),
     } : null,
+    categories: CATEGORIES,
     round: g.round,
     totalRounds: room.settings.rounds,
     turnPlayerId: g.turnId,
@@ -235,16 +244,21 @@ const myTurn = (room, player, steps) =>
 const actions = {
   swapRequest({ room, player }, msg) {
     const t = getPlayer(room, msg.target);
-    if (room.phase !== 'check' || !t || t === player || !t.connected) return;
-    if (player.game.sent >= MAX_SWAPS || t.game.blocked.has(player.id) || t.game.incoming.has(player.id)) return;
-    player.game.sent += 1;
-    t.game.incoming.add(player.id);
+    const kind = msg.kind ?? 'identity';
+    if (room.phase !== 'check' || !t || t === player || !t.connected || !SWAP_KINDS.includes(kind)) return;
+    if (kind === 'category' && room.settings.categories.length < 2) return;
+    if (t.game.blocked.has(player.id) || t.game.incoming.has(player.id)) return;
+    t.game.incoming.set(player.id, kind);
     broadcast(room);
   },
   swapAnswer({ room, player }, msg) {
     if (room.phase !== 'check' || !player.game.incoming.has(msg.from)) return;
     if (msg.change === true) {
-      room.game.identities.set(player.id, draw(room.game));
+      const g = room.game;
+      const old = g.identities.get(player.id);
+      const chosen = room.settings.categories;
+      const other = player.game.incoming.get(msg.from) === 'category';
+      g.identities.set(player.id, draw(g, other ? chosen.filter((c) => c !== old.category) : chosen, old.name));
       player.game.incoming.clear(); // os demais pedidos eram sobre a identidade antiga
     } else {
       player.game.incoming.delete(msg.from);
@@ -257,18 +271,25 @@ const actions = {
     player.game.ready = msg.value !== false;
     if (!checkReady(room)) broadcast(room);
   },
-  ask({ room, player }) {
-    if (!myTurn(room, player, ['idle']) || room.game.timeUp) return;
-    setStep(room, 'question', () => room.phase === 'turn' && backToIdle(room));
-  },
   answer({ room, player }, msg) {
-    if (!myTurn(room, player, ['question']) || !ANSWERS.includes(msg.value)) return;
+    if (!myTurn(room, player, ['idle']) || !ANSWERS.includes(msg.value)) return;
     room.game.lastAnswer = { by: player.id, value: msg.value };
     passTurn(room);
   },
-  hint({ room, player }) {
-    if (!myTurn(room, player, ['idle', 'question']) || player.game.hint) return;
-    player.game.hint = room.game.identities.get(player.id).hint;
+  hint({ room, player }, msg) { // pede ajuda a outro participante
+    if (!myTurn(room, player, ['idle'])) return;
+    const t = getPlayer(room, msg.target);
+    if (!t || t === player || !t.connected) return;
+    const current = player.game.helper && getPlayer(room, player.game.helper);
+    // uma por rodada; só dá para escolher outra pessoa se a primeira caiu antes de ajudar
+    if (player.game.helper && (player.game.helpDone || current?.connected)) return;
+    player.game.helper = t.id;
+    broadcast(room);
+  },
+  helpDone({ room, player }, msg) {
+    const asker = getPlayer(room, msg.from);
+    if (room.phase !== 'turn' || !asker || asker.game.helper !== player.id || asker.game.helpDone) return;
+    asker.game.helpDone = true;
     broadcast(room);
   },
   guess({ room, player }) {
@@ -287,7 +308,7 @@ const actions = {
     else broadcast(room);
   },
   giveUp({ room, player }) {
-    if (!myTurn(room, player, ['idle', 'question'])) return;
+    if (!myTurn(room, player, ['idle'])) return;
     player.game.status = 'gaveup';
     passTurn(room);
   },
@@ -304,13 +325,16 @@ module.exports = {
   maxPlayers: 8,
   perPlayer: true, // cada um recebe um estado diferente
   protectSeats: true, // durante a partida, não se assume vaga só pelo apelido
-  defaultSettings: () => ({ rounds: 3 }),
+  defaultSettings: () => ({ rounds: 3, categories: [...CATEGORIES] }),
   createState,
   newPlayerState,
   onRoomCreated: () => {},
-  applySettings: (room, s) => { if ([1, 3, 5].includes(s.rounds)) room.settings.rounds = s.rounds; },
+  applySettings: (room, s) => {
+    if ([1, 3, 5].includes(s.rounds)) room.settings.rounds = s.rounds;
+    if (Array.isArray(s.categories)) room.settings.categories = CATEGORIES.filter((c) => s.categories.includes(c));
+  },
   publicState,
-  startError: () => null,
+  startError: (room) => (room.settings.categories.length ? null : 'Selecione pelo menos uma categoria.'),
   start(room) {
     const g = room.game;
     for (const p of room.players) p.game = newPlayerState();

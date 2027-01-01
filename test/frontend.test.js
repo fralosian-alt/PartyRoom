@@ -83,9 +83,13 @@ test('CRT mostra somente minigames disponíveis e alterna respeitando movimento 
   const main = ler('js/main.js');
   const styles = ler('css/app.css');
   assert.match(main, /CATALOG\.flatMap\(\(g, index\) => isAvailable\(g\)/);
-  assert.match(art, /available\.map\(\(\{name,index\},i\)/);
-  assert.match(main, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
-  assert.match(main, /setInterval\(\(\) =>/);
+  assert.match(art, /available\.map\(\(\{name,index\}\)/);
+  // a alternância de canais fica em brand/crt.js; o símbolo abre o ciclo
+  const crt = ler('js/brand/crt.js');
+  assert.match(main, /initCrt\(\$\('#scene'\)\)/);
+  assert.match(art, /crt-card crt-brand active/);
+  assert.match(crt, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\) \{\n\s*createSymbol\(host, \{ still: true \}\);\n\s*return;/);
+  assert.match(crt, /!document\.hidden/);
   assert.match(styles, /\.portal \.crt-card\.active\{opacity:1\}/);
   assert.match(styles, /prefers-reduced-motion:reduce/);
 });

@@ -12,6 +12,7 @@ import { toast } from './core/ui.js';
 import { initLobby } from './screens/lobby.js';
 import { initFinal } from './screens/final.js';
 import { games } from './games/registry.js';
+import { initCrt } from './brand/crt.js';
 
 games.forEach((g) => g.mount());
 onMessage(onMsg);
@@ -50,15 +51,7 @@ initCatalog((g) => {
 });
 const available = CATALOG.flatMap((g, index) => isAvailable(g) ? [{ name: g.name, index }] : []);
 $('#scene').innerHTML = scene(available);
-const crtFrames = $('#scene').querySelectorAll('.crt-card');
-if (crtFrames.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  let visibleFrame = 0;
-  window.setInterval(() => {
-    crtFrames[visibleFrame].classList.remove('active');
-    visibleFrame = (visibleFrame + 1) % crtFrames.length;
-    crtFrames[visibleFrame].classList.add('active');
-  }, 3000);
-}
+initCrt($('#scene'));
 
 /* ---------- partida ---------- */
 (() => {
